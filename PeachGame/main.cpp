@@ -75,15 +75,15 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
-	wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICON1)); // Icon lớn (Taskbar + Alt-Tab)
-	wc.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICON1)); // Icon nhỏ (Góc trái cửa sổ)
-	wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+	wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_PEACHHEAD_ICON)); // Icon lớn (Taskbar + Alt-Tab)
+	wc.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_PEACHHEAD_ICON)); // Icon nhỏ (Góc trái cửa sổ)
+	wc.hCursor = LoadCursor(hInstance, MAKEINTRESOURCE(IDC_CURSOR));
 	wc.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
 	wc.lpszMenuName = NULL;
 	wc.lpszClassName = APP_CLASS; //Window class name
 	wc.hIconSm = NULL;
 
-	RegisterClassEx(&wc);
+	RegisterClassEx(&wc); //đăng ký cái cửa sổ đó
 
 	HWND hWnd =
 		CreateWindow(
@@ -116,7 +116,7 @@ void LoadResources()
 {
 	// BƯỚC 1: Tìm vị trí cục dữ liệu trong file .exe
 		// Lưu ý tham số thứ 3: L"PNG". Đây là tên cái thư mục bạn thấy trong Resource View (cột bên phải)
-	HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_PNG1), L"PNG");
+	HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(IDB_PEACHHEAD_PNG), L"PNG");
 
 	if (!hResInfo)
 	{
