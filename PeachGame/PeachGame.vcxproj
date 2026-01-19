@@ -144,10 +144,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Debug.cpp" />
+    <ClCompile Include="GameSprite.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Peach.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Debug.h" />
+    <ClInclude Include="GameSprite.h" />
+    <ClInclude Include="Peach.h" />
     <ClInclude Include="resource.h" />
   </ItemGroup>
   <ItemGroup>
@@ -156,6 +160,7 @@
   <ItemGroup>
     <Image Include="Resources\Icon\Peach_Head.ico" />
     <Image Include="Resources\Icon\Peach_Head.png" />
+    <Image Include="Resources\Peach\Peach_Idle.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Cursor\cursor.cur" />

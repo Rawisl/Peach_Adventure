@@ -1,6 +1,9 @@
-﻿#include <Windows.h>
+﻿/*Tìm hiểu về tác dụng của double buffering: https://www.youtube.com/watch?v=DIh3KlG99LY */
+
+#include <Windows.h>
 #include "resource.h"
 #include "Debug.h"
+#include "GameSprite.h"
 
 #include <d3d10.h>
 #include <d3dx10.h>
@@ -28,7 +31,7 @@ HWND hWnd = 0;
 int BackBufferWidth = 0;
 int BackBufferHeight = 0;
 // --- KHAI BÁO BIẾN TOÀN CỤC ---
-ID3D10Device* pD3DDevice = NULL; //giống đại diện cho card màn hình của máy (?)
+ID3D10Device* pD3DDevice = NULL; // con trỏ chỉ đến device
 IDXGISwapChain* pSwapChain = NULL; //quản lý BackBuffer và FrontBuffer (Double buffering cho hình không nhấp nháy)
 ID3D10RenderTargetView* pRenderTargetView = NULL; //giá vẽ lên vùng mục tiêu
 ID3DX10Sprite* spriteObject = NULL;				// Sprite handling object 
@@ -40,7 +43,7 @@ ID3DX10Sprite* spriteObject = NULL;				// Sprite handling object
 #define PEACH_WIDTH 144.0f
 #define PEACH_HEIGHT 144.0f
 
-ID3D10Texture2D* texPeach = NULL;				// Texture object to store brick image
+ID3D10Texture2D* texPeach = NULL;				// Texture object để lấy texture của Peach
 D3DX10_SPRITE spritePeach;
 ID3D10ShaderResourceView* pTexturePeach = NULL; // Biến chứa ảnh Peach
 float peach_x = PEACH_START_X;
@@ -50,16 +53,26 @@ float peach_y = PEACH_START_Y;
 //Test class Window Procedure
 LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
-	switch (message) // Check any available messages from the queue
+	switch (message) // Check xem trong hàng đợi có message nào cần xử lý không
 	{
-	case WM_DESTROY: // Khi người dùng bấm nút X đỏ chót
+	case WM_DESTROY: // Khi người dùng bấm nút X trên cửa sổ
 		PostQuitMessage(0); // Gửi tin nhắn "Nghỉ chơi" (WM_QUIT)
-		return 0;
+		break;
+
+	case WM_KEYDOWN: //trường hợp người dùng ấn phím xuống
+		switch (wParam) //cái tham số được đưa vào kiểm tra chính là phím đã nhấn xuống
+		{
+		case VK_ESCAPE: //phím ấn xuống là escape
+			PostQuitMessage(0); //thoát
+			break;
+		default:
+			break;
+		}
 
 		// Sau này muốn xử lý chuột, phím thì viết thêm case vào đây
 
 	default: // Những tin nhắn khác (resize, minimize...) để Windows tự lo
-		return DefWindowProc(hWnd, message, wParam, lParam); // Always return the message to the default window procedure for further processing
+		return DefWindowProc(hWnd, message, wParam, lParam); // Luôn để hàm này ở cuối để window tự xử lý những phím khác không được trong code
 	}
 }
 
@@ -71,16 +84,16 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	wc.style = CS_HREDRAW | CS_VREDRAW;
 	wc.hInstance = hInstance;
 
-	wc.lpfnWndProc = (WNDPROC)WinProc; //Class that will handle user's actions 
+	wc.lpfnWndProc = (WNDPROC)WinProc; //Class xử lý hành vi của người dùng
 
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
 	wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_PEACHHEAD_ICON)); // Icon lớn (Taskbar + Alt-Tab)
 	wc.hIconSm = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_PEACHHEAD_ICON)); // Icon nhỏ (Góc trái cửa sổ)
-	wc.hCursor = LoadCursor(hInstance, MAKEINTRESOURCE(IDC_CURSOR));
+	wc.hCursor = LoadCursor(hInstance, MAKEINTRESOURCE(IDC_CURSOR)); //load trỏ chuột cho cửa sổ
 	wc.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
 	wc.lpszMenuName = NULL;
-	wc.lpszClassName = APP_CLASS; //Window class name
+	wc.lpszClassName = APP_CLASS; //tên Window class
 	wc.hIconSm = NULL;
 
 	RegisterClassEx(&wc); //đăng ký cái cửa sổ đó
@@ -89,7 +102,7 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 		CreateWindow(
 			APP_CLASS,
 			WINDOW_TITLE,
-			WS_OVERLAPPEDWINDOW, // WS_EX_TOPMOST | WS_VISIBLE | WS_POPUP,... <- Try it bro
+			WS_OVERLAPPEDWINDOW, // Kiểu hiển thị khi mới chạy cửa sổ: WS_EX_TOPMOST | WS_VISIBLE | WS_POPUP,... <- thử để hiểu
 			CW_USEDEFAULT,
 			CW_USEDEFAULT,
 			ScreenWidth,
@@ -99,13 +112,14 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 			hInstance,
 			NULL);
 
-	if (!hWnd)
+	if (!hWnd) //không tạo được thì xuất lỗi
 	{
 		OutputDebugString(L"[ERROR] CreateWindow failed");
 		DWORD ErrCode = GetLastError();
 		return FALSE;
 	}
 
+	//hiển thị và cập nhật cửa sổ
 	ShowWindow(hWnd, nCmdShow);
 	UpdateWindow(hWnd);
 
@@ -166,40 +180,52 @@ void LoadResources()
 
 	// Thiết lập Sprite
 	spritePeach.pTexture = pTexturePeach;
-	spritePeach.TexCoord.x = 0; spritePeach.TexCoord.y = 0;
-	spritePeach.TexSize.x = 1.0f; spritePeach.TexSize.y = 1.0f;
+	spritePeach.TexCoord.x = 0; spritePeach.TexCoord.y = 0; //lấy ảnh từ tọa độ (0,0)
+	spritePeach.TexSize.x = 1.0f; spritePeach.TexSize.y = 1.0f; //lấy full ảnh, tỉ lệ 1:1
 	spritePeach.TextureIndex = 0;
-	spritePeach.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
+	spritePeach.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f); //giữ nguyên m
 
 	DebugOut((wchar_t*)L"[INFO] Texture loaded Successfully. Size: %d x %d\n", desc.Width, desc.Height);
 }
 
 void InitDirectX(HWND hWnd)
 {
-
-	// retrieve client area width & height so that we can create backbuffer height & width accordingly 
-	//Để đảm bảo hình vẽ ko bị méo
+	//lấy kích thước của cửa sổ gắn vào backbuffer
 	RECT r;
-	GetClientRect(hWnd, &r);
+	GetClientRect(hWnd, &r); //VD: 800x600 thì hàm này trả về (0,0,800,600) với (left,top,right,bottom). Sau viết vòng lặp quét pixel thì ghi <right, <bottom.
 
-	BackBufferWidth = r.right + 1;
-	BackBufferHeight = r.bottom + 1;
+	BackBufferWidth = r.right - r.left;
+	BackBufferHeight = r.bottom - r.top;
 
 	// Create & clear the DXGI_SWAP_CHAIN_DESC structure
 	DXGI_SWAP_CHAIN_DESC swapChainDesc;
 	ZeroMemory(&swapChainDesc, sizeof(swapChainDesc));
 
-	// Fill in the needed values
-	swapChainDesc.BufferCount = 1;
+	//----FILL IN THE NEEDED VALUES----///
+	swapChainDesc.BufferCount = 1; // Số lượng back buffer
+
+	//kích thước back buffer	
 	swapChainDesc.BufferDesc.Width = BackBufferWidth;
 	swapChainDesc.BufferDesc.Height = BackBufferHeight;
+
+	//dùng loại màu RGBA 8bit mỗi thứ
 	swapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+
+	//sử dụng tần số quét 60Hz
 	swapChainDesc.BufferDesc.RefreshRate.Numerator = 60;
 	swapChainDesc.BufferDesc.RefreshRate.Denominator = 1;
+
+	//set mục đích dùng là để render
 	swapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+
+	//lệnh yêu cầu vẽ lên cửa sổ hWnd
 	swapChainDesc.OutputWindow = hWnd;
-	swapChainDesc.SampleDesc.Count = 1;
+
+	// SampleDesc: Khử răng cưa (Multisampling)
+	swapChainDesc.SampleDesc.Count = 1; // = 1 để tắt khử răng cưa
 	swapChainDesc.SampleDesc.Quality = 0;
+
+	//cho chạy chế độ cửa sổ thay vì full màn hình cho dễ debug
 	swapChainDesc.Windowed = TRUE;
 
 	HRESULT hr = S_OK;
