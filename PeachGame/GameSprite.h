@@ -18,11 +18,6 @@ public:
 	GameSprite();
 	~GameSprite();
 
-	// Hàm 1: Nạp ảnh từ Resource ID (Ví dụ IDB_PEACH)
-	// Cần pDevice để xin cấp phát bộ nhớ GPU
-	HRESULT Load(ID3D10Device* pDevice, int ResourceID);
-
-	// Hàm 2: Vẽ ảnh lên màn hình
 	// Cần spriteObject (cọ vẽ) và tọa độ X, Y muốn vẽ
 	void Draw(ID3DX10Sprite* SpriteObject, float x, float y);
 

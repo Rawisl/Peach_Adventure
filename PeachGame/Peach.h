@@ -1,6 +1,14 @@
 ﻿#pragma once
-#include "GameSprite.h"
-class Peach : private GameSprite
+#include "GameObject.h"
+#include "Game.h"
+
+#define PEACH_WIDTH 16.0f
+#define PEACH_HEIGHT 18.0f
+
+#define BIG_PEACH_WIDTH 30.0f
+#define BIG_PEACH_HEIGHT 32.0f
+
+class CPeach : public CGameObject
 {
 public:
 	enum PeachState
@@ -15,23 +23,22 @@ public:
 		DIE //chỉ khi nhỏ
 	};
 
-	Peach();
+	CPeach(float x, float y, float vx, float vy, LPTEXTURE texture, PeachState CurrentState = IDLE,
+		bool isBig = false) :CGameObject(x, y, texture)
+	{
 
-	void Init(ID3D10Device* pDevice); // Gọi hàm Load của sprite trong này
+		this->CurrentState = CurrentState;
+		this->isBig = isBig;
+		this->vx = vx;
+		this->vy = vy;
+	};
 
+	void Update(DWORD dt); //xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
 
-	void Update(float dt); //xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
-	void Render(ID3DX10Sprite* spriteObject);
-	void Jump();
-	void Run();
-	void SetState();
 
 private:
-	GameSprite Sprite;
 	PeachState CurrentState;
 	bool isBig;
-	float X, Y;
-	float vX, vY; //velocity đó bro
-
+	float vx, vy; //velocity đó bro
 };
 

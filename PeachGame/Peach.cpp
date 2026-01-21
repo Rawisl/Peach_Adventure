@@ -1,34 +1,22 @@
 ﻿#include "Peach.h"
-Peach::Peach()
+
+
+void CPeach::Update(DWORD dt)
 {
-	CurrentState = IDLE;
-	isBig = false;
+	x += vx * dt;
 
-}
+	int BackBufferWidth = CGame::GetInstance()->GetBackBufferWidth();
+	if (x <= 0 || x >= BackBufferWidth - 30) {
 
-void Peach::Init(ID3D10Device* pDevice)
-{
+		vx = -vx;
 
-}// Gọi hàm Load của sprite trong này
-
-
-void Peach::Update(float dt)
-{
-}
-void Peach::Render(ID3DX10Sprite* spriteObject)
-{
-
-}
-void Peach::SetState()
-{
-
-}
-
-void Peach::Jump()
-{
-
-}
-void Peach::Run()
-{
-
+		if (x <= 0)
+		{
+			x = 0;
+		}
+		else if (x >= BackBufferWidth - 30)
+		{
+			x = (float)(BackBufferWidth - 30);
+		}
+	}
 }

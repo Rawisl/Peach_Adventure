@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include <time.h>
 #include <stdlib.h>
+#include <comdef.h>
 
 #define _W(x)  __W(x)
 #define __W(x)  L##x
