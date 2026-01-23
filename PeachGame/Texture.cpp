@@ -69,10 +69,10 @@ HRESULT CTexture::LoadFromResource(ID3D10Device* pDevice, int ResourceID)
 
 	//Lấy texture2D từ VIEW
 	ID3D10Resource* pRes = NULL;
-	_rsview->GetResource(&pRes);
+	_rsview->GetResource(&pRes); // Hàm này tự tăng biến đếm sử dụng của pRes lên 1
 
 	// Ép kiểu về Texture2D và lưu vào biến thành viên
-	_tex = (ID3D10Texture2D*)pRes;
+	_tex = (ID3D10Texture2D*)pRes;   //pRes gắn thẳng vào _tex, cuối cùng khi giải phóng _tex thì sẽ giảm pRes về 0, nếu ko lưu vào _tex thì phải gọi release pRex ngay ở dưới sau khi lấy xong width, height
 
 	//get infor from a texture
 	D3D10_TEXTURE2D_DESC desc;

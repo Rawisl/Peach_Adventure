@@ -10,6 +10,7 @@
 #include "Game.h"
 #include "GameObject.h"
 #include "Peach.h"
+#include "Mario.h"
 using namespace std;
 
 #define APP_CLASS L"PeachGameWindow"
@@ -20,7 +21,7 @@ using namespace std;
 #define WINDOW_HEIGHT 600
 
 #define TEXTURE_ID_PEACH_IDLE 127	
-
+#define TEXTURE_ID_BIG_MARIO_IDLE 134
 
 CPeach* peach;
 #define PEACH_START_X 10.0f
@@ -29,7 +30,15 @@ CPeach* peach;
 #define PEACH_START_VY 0.1f
 
 
+CMario* mario;
+#define MARIO_START_X 200.0f
+#define MARIO_START_Y 200.0f
+#define MARIO_START_VX 0.2f
+#define MARIO_START_VY 0.5f
+
+
 LPTEXTURE texPeach = NULL;
+LPTEXTURE texMario = NULL;
 
 //Test class Window Procedure
 LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
@@ -64,6 +73,10 @@ void LoadResources()
 
 	peach = new CPeach(PEACH_START_X, PEACH_START_Y, PEACH_START_VX, PEACH_START_VX, texPeach);
 
+
+	texMario = game->LoadTexture(TEXTURE_ID_BIG_MARIO_IDLE);
+	mario = new CMario(MARIO_START_X, MARIO_START_Y, MARIO_START_VX, MARIO_START_VY, texMario);
+
 	DebugOut((wchar_t*)L"[INFO] Texture loaded Successfully.\n");
 }
 
@@ -75,6 +88,8 @@ void Update(DWORD dt)
 	*/
 
 	peach->Update(dt);
+
+	mario->Update(dt);
 
 	//DebugOutTitle(L"01 - Skeleton %0.1f, %0.1f", mario->GetX(), mario->GetY());
 }
@@ -93,18 +108,25 @@ void Render()
 		// clear the background 
 		pD3DDevice->ClearRenderTargetView(pRenderTargetView, BACKGROUND_COLOR);
 
+		// start drawing the sprites
 		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
 
 		// Use Alpha blending for transparent sprites
 		FLOAT NewBlendFactor[4] = { 0,0,0,0 };
 		pD3DDevice->OMSetBlendState(game->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
 
-		peach->Render();
+		peach->Render(); //gọi render ở gameobject, từ đó gọi về hàm draw trong CGame, cái DrawSpritesImmediate nằm trong cGame, render ra 1 frame
+		//Việc chuyển động ra sao thì ở hàm update, update frame rồi render frame đó lên, kiểu v
+
+		mario->Render();
 
 		// Uncomment this line to see how to draw a porttion of a texture  
 		//g->Draw(10, 10, texPeach, 215, 120, 234, 137);
 
+		// Finish up and send the sprites to the hardware
 		spriteHandler->End();
+
+		// display the next item in the swap chain
 		pSwapChain->Present(0, 0);
 	}
 }
@@ -127,7 +149,6 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	wc.hbrBackground = (HBRUSH)GetStockObject(WHITE_BRUSH);
 	wc.lpszMenuName = NULL;
 	wc.lpszClassName = APP_CLASS; //tên Window class
-	wc.hIconSm = NULL;
 
 	RegisterClassEx(&wc); //đăng ký cái cửa sổ đó
 

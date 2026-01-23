@@ -147,18 +147,24 @@
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="GameObject.cpp" />
     <ClCompile Include="GameSprite.cpp" />
+    <ClCompile Include="GameSprites.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Mario.cpp" />
     <ClCompile Include="Peach.cpp" />
     <ClCompile Include="Texture.cpp" />
+    <ClCompile Include="Textures.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Debug.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameObject.h" />
     <ClInclude Include="GameSprite.h" />
+    <ClInclude Include="GameSprites.h" />
+    <ClInclude Include="Mario.h" />
     <ClInclude Include="Peach.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Texture.h" />
+    <ClInclude Include="Textures.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PeachGame.rc" />
@@ -167,6 +173,7 @@
     <Image Include="Resources\Back_Ground\Test_Background.png" />
     <Image Include="Resources\Icon\Peach_Head.ico" />
     <Image Include="Resources\Icon\Peach_Head.png" />
+    <Image Include="Resources\Mario\Big_Mario_Idle.png" />
     <Image Include="Resources\Peach\Peach_Idle.png" />
   </ItemGroup>
   <ItemGroup>

@@ -1,41 +1,50 @@
 ﻿#include "GameSprite.h"
 
-GameSprite::GameSprite()
+#include "Game.h"
+
+CGameSprite::CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
-	pTexture = NULL;
-	Width = 0;
-	Height = 0;
+	this->id = id;
+	this->left = left;
+	this->top = top;
+	this->right = right;
+	this->bottom = bottom;
+	this->texture = tex;
+
+	float texWidth = (float)tex->getWidth();
+	float texHeight = (float)tex->getHeight();
+
+	// Set the sprite’s shader resource view
+	sprite.pTexture = tex->getShaderResourceView();
+
+	// top-left location in U,V coords
+	sprite.TexCoord.x = this->left / texWidth;
+	sprite.TexCoord.y = this->top / texHeight;
+
+	int spriteWidth = (this->right - this->left + 1);
+	int spriteHeight = (this->bottom - this->top + 1);
+
+	// Determine the texture size in U,V coords
+	sprite.TexSize.x = spriteWidth / texWidth;
+	sprite.TexSize.y = spriteHeight / texHeight;
+
+	// The color to apply to this sprite, full color applies white.
+	sprite.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
+
+	// Set the texture index. Single textures will use 0
+	sprite.TextureIndex = 0;
+
+	D3DXMatrixScaling(&this->matScaling, (FLOAT)spriteWidth, (FLOAT)spriteHeight, 1.0f); //để kích thước mặc định bằng với sprite
 }
 
-GameSprite::~GameSprite()
+void CGameSprite::Draw(float x, float y)
 {
-	if (pTexture)
-		pTexture->Release(); //tồn tại dữ liệu ảnh thì phải giải phóng
+	CGame* g = CGame::GetInstance();
+
+	D3DXMATRIX matTranslation;
+	D3DXMatrixTranslation(&matTranslation, x, (g->GetBackBufferHeight() - y), 0.1f);
+	this->sprite.matWorld = (this->matScaling * matTranslation); //đúng ra là có Scaling * Translation * Rotation mà trong bản game này thì không dùng rotation làm gì
+
+	g->GetSpriteHandler()->DrawSpritesImmediate(&sprite, 1, 0, 0);
 }
 
-
-	//// Setup sprite cơ bản
-	//SpriteInfo.pTexture = pTexture;
-	//SpriteInfo.TexCoord.x = 0.0f; // Cắt từ góc 0
-	//SpriteInfo.TexCoord.y = 0.0f;
-	//SpriteInfo.TexSize.x = 1.0f;  // Lấy hết ảnh
-	//SpriteInfo.TexSize.y = 1.0f;
-	//SpriteInfo.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f); // Giữ nguyên màu
-
-void GameSprite::Draw(ID3DX10Sprite* SpriteObject, float x, float y)
-{
-	if (SpriteObject && pTexture)
-	{
-		//Tạo ma trận dịch chuyển đến vị trí x, y
-		D3DXMATRIX matProjection;
-
-		//DirectX 10 vẽ từ tâm hoặc góc tùy setup, nhưng công thức này sẽ đưa ảnh đến đúng tọa độ x,y pixel
-		D3DXMatrixTranslation(&matProjection, x, y, 0.1f);
-
-		//Áp dụng ma trận vào sprite
-		SpriteInfo.matWorld = matProjection;
-
-		//Vẽ ngay lập tức
-		SpriteObject->DrawSpritesImmediate(&SpriteInfo, 1, 0, 0);
-	}
-}

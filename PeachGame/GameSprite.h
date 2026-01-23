@@ -2,26 +2,24 @@
 #include <d3d10.h>
 #include <d3dx10.h>
 #include "Debug.h"
-class GameSprite
+#include "Texture.h"
+class CGameSprite
 {
 private:
-	//chứa dữ liệu ảnh thực tế (VRAM)
-	ID3D10ShaderResourceView* pTexture;
+	int id;				// Sprite ID in the sprite database
 
-	//struct chứa thông tin để vẽ (Tọa độ cắt ảnh, màu sắc...)
-	D3DX10_SPRITE SpriteInfo;
+	int left;
+	int top;
+	int right;
+	int bottom;
 
-	//kích thước ảnh gốc để làm collision
-	float Width;
-	float Height;
+	LPTEXTURE texture;
+	D3DX10_SPRITE sprite;
+	D3DXMATRIX matScaling;
 public:
-	GameSprite();
-	~GameSprite();
+	CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex);
 
-	// Cần spriteObject (cọ vẽ) và tọa độ X, Y muốn vẽ
-	void Draw(ID3DX10Sprite* SpriteObject, float x, float y);
-
-	float getWidth() { return Width; }
-	float getHeight() { return Height; }
+	void Draw(float x, float y);
 };
 
+typedef CGameSprite* LPSPRITE;

@@ -125,7 +125,7 @@ bool CGame::Init(HWND hWnd)
 	hr = spriteObject->SetProjectionTransform(&matProjection);
 
 
-	// Initialize the blend state for alpha drawing
+	// alpha blendesc này để tách màu giữa cái màu áo với màu nền, nếu không có thì n sẽ giữ nguyên màu nên là màu đen hoặc xanh (dù đã remove bg .png). Thử tắt cái này cho dễ hình dung
 	D3D10_BLEND_DESC StateDesc;
 	ZeroMemory(&StateDesc, sizeof(D3D10_BLEND_DESC));
 	StateDesc.AlphaToCoverageEnable = FALSE;
@@ -144,7 +144,7 @@ bool CGame::Init(HWND hWnd)
 	return true;
 }
 
-/* Draw the whole texture or part of texture onto screen 
+/* Draw the whole texture or part of texture onto screen
 	NOTE: This function is OBSOLTED in this example. Use Sprite::Render instead
 */
 void CGame::Draw(float x, float y, LPTEXTURE tex, RECT* rect)
@@ -222,6 +222,10 @@ LPTEXTURE CGame::LoadTexture(int ResourceID)
 	HRESULT hr = newTexture->LoadFromResource(this->pD3DDevice, ResourceID);
 
 	if (FAILED(hr)) {
+
+		_com_error err(hr);
+		LPCTSTR errMsg = err.ErrorMessage();
+		DebugOut((wchar_t*)L"[ERROR] LoadTexture failed %s %d", _W(__FILE__), __LINE__, hr, errMsg);
 		delete newTexture;
 		return NULL;
 	}
