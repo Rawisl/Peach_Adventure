@@ -141,6 +141,32 @@ bool CGame::Init(HWND hWnd)
 
 	DebugOut((wchar_t*)L"[INFO] InitDirectX has been successful\n");
 
+	//// 1. Tạo cấu hình Rasterizer
+	//D3D10_RASTERIZER_DESC rasterizerState;
+	//ZeroMemory(&rasterizerState, sizeof(rasterizerState));
+
+	//rasterizerState.FillMode = D3D10_FILL_SOLID;
+	//rasterizerState.CullMode = D3D10_CULL_NONE; // <--- MẤU CHỐT Ở ĐÂY: KHÔNG ĐƯỢC CULL
+	//rasterizerState.FrontCounterClockwise = false;
+	//rasterizerState.DepthClipEnable = true;
+
+	//// 2. Tạo State từ cấu hình trên
+	//ID3D10RasterizerState* pRS = NULL;
+	//hr = pD3DDevice->CreateRasterizerState(&rasterizerState, &pRS);
+
+	//if (FAILED(hr)) {
+	//	_com_error err(hr);
+	//	LPCTSTR errMsg = err.ErrorMessage();
+	//	DebugOut((wchar_t*)L"[ERROR] CreateRasterizerState has failed %s %d", _W(__FILE__), __LINE__, hr, errMsg);
+	//	return false;
+	//}
+
+	//// 3. Áp dụng ngay lập tức
+	//pD3DDevice->RSSetState(pRS);
+
+	//// 4. Dọn dẹp
+	//if (pRS) pRS->Release();
+
 	return true;
 }
 
@@ -275,7 +301,7 @@ LPTEXTURE CGame::LoadTexture(int ResourceID)
 
 CGame::~CGame()
 {
-	if (pD3DDevice) pD3DDevice->Release();	
+	if (pD3DDevice) pD3DDevice->Release();
 	if (pSwapChain) pSwapChain->Release();
 	if (pRenderTargetView) pRenderTargetView->Release();
 	if (pBlendStateAlpha) pBlendStateAlpha->Release();

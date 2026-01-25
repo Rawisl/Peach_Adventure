@@ -23,8 +23,8 @@ public:
 		DIE //chỉ khi nhỏ
 	};
 
-	CPeach(float x, float y, float vx, float vy, PeachState CurrentState = IDLE,
-		BOOLEAN isBig = false) :CGameObject(x, y)
+	CPeach(float x, float y, int nx, float vx, float vy, PeachState CurrentState = IDLE,
+		BOOLEAN isBig = false) :CGameObject(x, y, nx)
 	{
 		this->CurrentState = CurrentState;
 		this->isBig = isBig;

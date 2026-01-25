@@ -83,7 +83,7 @@ void LoadResources()
 
 	//giai đoạn cắt ảo tấm texture thành sprite và add vào sprites
 	// ID đầu tiên thì tự đặt, 4 thông số tọa độ, cuối cùng là cái tấm texture mà sẽ bị cắt ảo theo các tọa độ đã nhập
-	sprites->Add(10001, 10, 58, 39, 89, texPeach);
+	//sprites->Add(10001, 10, 58, 39, 89, texPeach);
 	sprites->Add(10002, 239, 58, 258, 89, texPeach);
 	sprites->Add(10003, 269, 58, 288, 89, texPeach);
 	sprites->Add(10004, 299, 58, 319, 89, texPeach);
@@ -93,14 +93,14 @@ void LoadResources()
 	LPANIMATION ani;
 
 	ani = new CAnimation(100); //tạo ra 1 hành động với ttl của mỗi frame = 100
-	ani->Add(10001);
+	//ani->Add(10001);
 	ani->Add(10002);
 	ani->Add(10003);
 	ani->Add(10004);
 	ani->Add(10005);
 	animations->Add(500, ani); //thêm hành động chạy này vô bộ animations với mã animation là 500
 
-	peach = new CPeach(PEACH_START_X, PEACH_START_Y, PEACH_START_VX, PEACH_START_VY);
+	peach = new CPeach(PEACH_START_X, PEACH_START_Y,1, PEACH_START_VX, PEACH_START_VY);
 
 
 	DebugOut((wchar_t*)L"[INFO] Texture loaded Successfully.\n");

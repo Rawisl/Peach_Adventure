@@ -14,10 +14,12 @@ void CPeach::Update(DWORD dt)
 		if (x <= 0)
 		{
 			x = 0;
+			nx = 1;
 		}
 		else if (x >= BackBufferWidth - BIG_PEACH_WIDTH)
 		{
 			x = (float)(BackBufferWidth - BIG_PEACH_WIDTH);
+			nx = -1;
 		}
 	}
 }
@@ -29,7 +31,7 @@ void CPeach::Render()
 	//[RED FLAG][TODO]: Student needs to think about how to associate this animation/asset to Mario!!
 
 	ani = CAnimations::GetInstance()->Get(500);
-	//else ani = CAnimations::GetInstance()->Get(501);
 
-	ani->Render(x, y);
+	ani->Render(x, y, nx);
+
 }

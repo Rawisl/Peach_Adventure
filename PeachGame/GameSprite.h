@@ -13,13 +13,15 @@ private:
 	int right;
 	int bottom;
 
+	int spriteWidth;
+	int spriteHeight;
+
 	LPTEXTURE texture;
 	D3DX10_SPRITE sprite;
-	D3DXMATRIX matScaling;
 public:
 	CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex);
 
-	void Draw(float x, float y);
+	void Draw(float x, float y, int nx);
 };
 
 typedef CGameSprite* LPSPRITE;

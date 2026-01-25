@@ -4,8 +4,9 @@
 /*
 	Initialize game object
 */
-CGameObject::CGameObject(float x, float y)
+CGameObject::CGameObject(float x, float y, int nx)
 {
 	this->x = x;
 	this->y = y;
+	this->nx = nx;
 }
