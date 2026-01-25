@@ -23,10 +23,9 @@ public:
 		DIE //chỉ khi nhỏ
 	};
 
-	CPeach(float x, float y, float vx, float vy, LPTEXTURE texture, PeachState CurrentState = IDLE,
-		bool isBig = false) :CGameObject(x, y, texture)
+	CPeach(float x, float y, float vx, float vy, PeachState CurrentState = IDLE,
+		BOOLEAN isBig = false) :CGameObject(x, y)
 	{
-
 		this->CurrentState = CurrentState;
 		this->isBig = isBig;
 		this->vx = vx;
@@ -34,11 +33,11 @@ public:
 	};
 
 	void Update(DWORD dt); //xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
-
+	void Render();
 
 private:
 	PeachState CurrentState;
-	bool isBig;
+	BOOLEAN isBig; //to nhỏ để quyết định có crouch đc hay k
 	float vx, vy; //velocity đó bro
 };
 

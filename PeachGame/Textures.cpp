@@ -23,7 +23,7 @@ void CTextures::Add(int id, int ResourceID)
 	//Kiểm tra id này đã có trong kho chưa, có r thì thôi, ko load vào resource vào id đó
 	if (textures.find(id) != textures.end())
 	{
-		DebugOut(L"[ERROR] id in CTextures was used, please change id!\n");
+		DebugOut(L"[ERROR] Id number %d in CTextures was used, please change id!\n", id);
 		return;
 	}
 	else //id chưa được dùng thì load vào id này

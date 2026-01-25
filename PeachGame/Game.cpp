@@ -215,29 +215,71 @@ void CGame::Draw(float x, float y, LPTEXTURE tex, RECT* rect)
 */
 LPTEXTURE CGame::LoadTexture(int ResourceID)
 {
-	//tạo ra đối tượng rỗng
-	CTexture* newTexture = new CTexture();
+	//không làm hàm load theo cách trong sách vì cách load resource từ đường dẫn bên ngoài vào khác với load resource được nhúng thẳng vào trong project
 
-	//Truyền Device của Game vào đối tượng rỗng trên để load dữ liệu
-	HRESULT hr = newTexture->LoadFromResource(this->pD3DDevice, ResourceID);
-
-	if (FAILED(hr)) {
-
-		_com_error err(hr);
-		LPCTSTR errMsg = err.ErrorMessage();
-		DebugOut((wchar_t*)L"[ERROR] LoadTexture failed %s %d", _W(__FILE__), __LINE__, hr, errMsg);
-		delete newTexture;
+	//tìm xem có tồn tại ID resource không
+	HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(ResourceID), L"PNG");
+	if (!hResInfo)
+	{
+		DebugOut((wchar_t*)L"[ERROR] FindResource failed! Check the ", ResourceID, " or type 'PNG'\n", _W(__FILE__), __LINE__);
 		return NULL;
 	}
 
-	return newTexture;
+	//tồn tại thì nạp vào RAM
+	HGLOBAL hResData = LoadResource(GetModuleHandle(NULL), hResInfo);
+	if (!hResData)
+	{
+		DebugOut((wchar_t*)L"[ERROR] LoadResource failed!\n", _W(__FILE__), __LINE__);
+		return NULL;
+	}
+
+	//nạp xong rồi khóa con trỏ chỉ tới dữ liệu đó trong RAM
+	void* pData = LockResource(hResData);
+	DWORD Size = SizeofResource(GetModuleHandle(NULL), hResInfo);
+
+	//Nạp dữ liệu thô đó vào Card màn hình (tạo Texture)
+	D3DX10_IMAGE_LOAD_INFO LoadInfo;
+	ZeroMemory(&LoadInfo, sizeof(LoadInfo));
+	LoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
+	LoadInfo.Format = DXGI_FORMAT_FROM_FILE;
+
+	//Tạo Texture từ vùng nhớ đó (FromMemory), dùng hàm này để không quan tâm Resource Type là gì
+	//Lưu trực tiếp vào biến _rsview của class
+	ID3D10ShaderResourceView* gSpriteTextureRV = NULL;
+	HRESULT hr = D3DX10CreateShaderResourceViewFromMemory(
+		pD3DDevice,
+		pData,
+		Size,
+		&LoadInfo,
+		NULL,
+		&gSpriteTextureRV,
+		NULL
+	);
+
+	if (FAILED(hr))
+	{
+		DebugOut((wchar_t*)L"[ERROR] Failed to create texture from memory\n", _W(__FILE__), __LINE__);
+		return NULL;
+	}
+
+	ID3D10Texture2D* tex = NULL;
+	ID3D10Resource* pRes = NULL;
+	gSpriteTextureRV->GetResource(&pRes); // Hàm này trả về ID3D10Resource*
+
+	tex = (ID3D10Texture2D*)pRes; //-> Ép kiểu pRes về Texture2D để gán cho tex
+
+	DebugOut((wchar_t*)L"[INFO] Texture loaded successfully!\n");
+
+	return new CTexture(tex, gSpriteTextureRV);
 }
 
 CGame::~CGame()
 {
-	if (pRenderTargetView) pRenderTargetView->Release();
+	if (pD3DDevice) pD3DDevice->Release();	
 	if (pSwapChain) pSwapChain->Release();
-	if (pD3DDevice) pD3DDevice->Release();
+	if (pRenderTargetView) pRenderTargetView->Release();
+	if (pBlendStateAlpha) pBlendStateAlpha->Release();
+	if (spriteObject) spriteObject->Release();
 }
 
 CGame* CGame::GetInstance()

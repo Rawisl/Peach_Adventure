@@ -18,8 +18,8 @@ public:
 		DIE	//mario ít state h?n vì ch? dùng cho ho?t c?nh b? ?ánh x?u khúc cu?i game trong c?t truy?n
 	};
 
-	CMario(float x, float y, float vx, float vy, LPTEXTURE texture, MarioState CurrentState = IDLE,
-		bool isBig = true) :CGameObject(x, y, texture)
+	CMario(float x, float y, float vx, float vy, MarioState CurrentState = IDLE,
+		bool isBig = true) :CGameObject(x, y)
 	{
 
 		this->CurrentState = CurrentState;

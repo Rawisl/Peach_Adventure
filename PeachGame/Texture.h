@@ -17,8 +17,6 @@ public:
 
 	CTexture(ID3D10Texture2D* tex, ID3D10ShaderResourceView* rsview);
 
-	HRESULT LoadFromResource(ID3D10Device* pDevice, int ResourceID);
-
 	ID3D10ShaderResourceView* getShaderResourceView() { return this->_rsview; }
 
 	int getWidth() { return this->_width; }

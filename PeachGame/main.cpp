@@ -4,11 +4,16 @@
 #include <d3d10.h>
 #include <d3dx10.h>
 
-#include "resource.h"
-#include "Debug.h"
-#include "GameSprite.h"
 #include "Game.h"
+#include "Debug.h"
+
+#include "resource.h"
+#include "Textures.h"
+#include "GameSprite.h"
+#include "GameSprites.h"	
 #include "GameObject.h"
+#include "Animations.h"
+
 #include "Peach.h"
 #include "Mario.h"
 using namespace std;
@@ -26,10 +31,10 @@ using namespace std;
 CPeach* peach;
 #define PEACH_START_X 10.0f
 #define PEACH_START_Y 100.0f
-#define PEACH_START_VX 0.2f
+#define PEACH_START_VX 0.1f
 #define PEACH_START_VY 0.1f
-
-
+#define ID_TEX_PEACH 0
+#define ID_ASSETS_PEACH 136
 CMario* mario;
 #define MARIO_START_X 200.0f
 #define MARIO_START_Y 200.0f
@@ -68,14 +73,35 @@ LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 void LoadResources()
 {
-	CGame* game = CGame::GetInstance();
-	texPeach = game->LoadTexture(TEXTURE_ID_PEACH_IDLE);
+	CTextures* textures = CTextures::GetInstance(); //tạo textures
 
-	peach = new CPeach(PEACH_START_X, PEACH_START_Y, PEACH_START_VX, PEACH_START_VX, texPeach);
+	textures->Add(ID_TEX_PEACH, IDB_PRINCESS_PEACH); //thêm vào 1 texture, cái texture được thêm chính là asset sheet của Peach. (ID texture: tự định nghĩa, ID của resource muốn nạp: Ở trong resource.h có định nghĩa)
 
+	CSprites* sprites = CSprites::GetInstance(); //tạo sprites
 
-	texMario = game->LoadTexture(TEXTURE_ID_BIG_MARIO_IDLE);
-	mario = new CMario(MARIO_START_X, MARIO_START_Y, MARIO_START_VX, MARIO_START_VY, texMario);
+	LPTEXTURE texPeach = textures->Get(ID_TEX_PEACH); //texture của Peach chỉ Get tới ID Texture mà nó cần
+
+	//giai đoạn cắt ảo tấm texture thành sprite và add vào sprites
+	// ID đầu tiên thì tự đặt, 4 thông số tọa độ, cuối cùng là cái tấm texture mà sẽ bị cắt ảo theo các tọa độ đã nhập
+	sprites->Add(10001, 10, 58, 39, 89, texPeach);
+	sprites->Add(10002, 239, 58, 258, 89, texPeach);
+	sprites->Add(10003, 269, 58, 288, 89, texPeach);
+	sprites->Add(10004, 299, 58, 319, 89, texPeach);
+	sprites->Add(10005, 329, 58, 348, 89, texPeach);
+
+	CAnimations* animations = CAnimations::GetInstance();
+	LPANIMATION ani;
+
+	ani = new CAnimation(100); //tạo ra 1 hành động với ttl của mỗi frame = 100
+	ani->Add(10001);
+	ani->Add(10002);
+	ani->Add(10003);
+	ani->Add(10004);
+	ani->Add(10005);
+	animations->Add(500, ani); //thêm hành động chạy này vô bộ animations với mã animation là 500
+
+	peach = new CPeach(PEACH_START_X, PEACH_START_Y, PEACH_START_VX, PEACH_START_VY);
+
 
 	DebugOut((wchar_t*)L"[INFO] Texture loaded Successfully.\n");
 }
@@ -89,7 +115,7 @@ void Update(DWORD dt)
 
 	peach->Update(dt);
 
-	mario->Update(dt);
+	//mario->Update(dt);
 
 	//DebugOutTitle(L"01 - Skeleton %0.1f, %0.1f", mario->GetX(), mario->GetY());
 }
@@ -118,7 +144,7 @@ void Render()
 		peach->Render(); //gọi render ở gameobject, từ đó gọi về hàm draw trong CGame, cái DrawSpritesImmediate nằm trong cGame, render ra 1 frame
 		//Việc chuyển động ra sao thì ở hàm update, update frame rồi render frame đó lên, kiểu v
 
-		mario->Render();
+		//mario->Render();
 
 		// Uncomment this line to see how to draw a porttion of a texture  
 		//g->Draw(10, 10, texPeach, 215, 120, 234, 137);
