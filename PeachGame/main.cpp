@@ -117,7 +117,6 @@ void Update(DWORD dt)
 
 	//mario->Update(dt);
 
-	//DebugOutTitle(L"01 - Skeleton %0.1f, %0.1f", mario->GetX(), mario->GetY());
 }
 
 void Render()
@@ -131,15 +130,17 @@ void Render()
 
 	if (pD3DDevice)
 	{
+		// Use Alpha blending for transparent sprites
+		FLOAT NewBlendFactor[4] = { 0,0,0,0 };
+		pD3DDevice->OMSetBlendState(game->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
+
 		// clear the background 
 		pD3DDevice->ClearRenderTargetView(pRenderTargetView, BACKGROUND_COLOR);
 
 		// start drawing the sprites
 		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
 
-		// Use Alpha blending for transparent sprites
-		FLOAT NewBlendFactor[4] = { 0,0,0,0 };
-		pD3DDevice->OMSetBlendState(game->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
+
 
 		peach->Render(); //gọi render ở gameobject, từ đó gọi về hàm draw trong CGame, cái DrawSpritesImmediate nằm trong cGame, render ra 1 frame
 		//Việc chuyển động ra sao thì ở hàm update, update frame rồi render frame đó lên, kiểu v

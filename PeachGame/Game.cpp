@@ -127,7 +127,7 @@ bool CGame::Init(HWND hWnd)
 
 	// alpha blendesc này để tách màu giữa cái màu áo với màu nền, nếu không có thì n sẽ giữ nguyên màu nên là màu đen hoặc xanh (dù đã remove bg .png). Thử tắt cái này cho dễ hình dung
 	D3D10_BLEND_DESC StateDesc;
-	ZeroMemory(&StateDesc, sizeof(D3D10_BLEND_DESC));
+	ZeroMemory(&StateDesc, sizeof(StateDesc));
 	StateDesc.AlphaToCoverageEnable = FALSE;
 	StateDesc.BlendEnable[0] = TRUE;
 	StateDesc.SrcBlend = D3D10_BLEND_SRC_ALPHA;
@@ -137,103 +137,18 @@ bool CGame::Init(HWND hWnd)
 	StateDesc.DestBlendAlpha = D3D10_BLEND_ZERO;
 	StateDesc.BlendOpAlpha = D3D10_BLEND_OP_ADD;
 	StateDesc.RenderTargetWriteMask[0] = D3D10_COLOR_WRITE_ENABLE_ALL;
-	pD3DDevice->CreateBlendState(&StateDesc, &this->pBlendStateAlpha);
 
+	hr = pD3DDevice->CreateBlendState(&StateDesc, &this->pBlendStateAlpha);
+	if (hr != S_OK)
+	{
+		_com_error err(hr);
+		LPCTSTR errMsg = err.ErrorMessage();
+		DebugOut((wchar_t*)L"[ERROR] CreateBlendState failed! %s %d", _W(__FILE__), __LINE__, hr, errMsg);
+		return false;
+	}
 	DebugOut((wchar_t*)L"[INFO] InitDirectX has been successful\n");
 
-	//// 1. Tạo cấu hình Rasterizer
-	//D3D10_RASTERIZER_DESC rasterizerState;
-	//ZeroMemory(&rasterizerState, sizeof(rasterizerState));
-
-	//rasterizerState.FillMode = D3D10_FILL_SOLID;
-	//rasterizerState.CullMode = D3D10_CULL_NONE; // <--- MẤU CHỐT Ở ĐÂY: KHÔNG ĐƯỢC CULL
-	//rasterizerState.FrontCounterClockwise = false;
-	//rasterizerState.DepthClipEnable = true;
-
-	//// 2. Tạo State từ cấu hình trên
-	//ID3D10RasterizerState* pRS = NULL;
-	//hr = pD3DDevice->CreateRasterizerState(&rasterizerState, &pRS);
-
-	//if (FAILED(hr)) {
-	//	_com_error err(hr);
-	//	LPCTSTR errMsg = err.ErrorMessage();
-	//	DebugOut((wchar_t*)L"[ERROR] CreateRasterizerState has failed %s %d", _W(__FILE__), __LINE__, hr, errMsg);
-	//	return false;
-	//}
-
-	//// 3. Áp dụng ngay lập tức
-	//pD3DDevice->RSSetState(pRS);
-
-	//// 4. Dọn dẹp
-	//if (pRS) pRS->Release();
-
 	return true;
-}
-
-/* Draw the whole texture or part of texture onto screen
-	NOTE: This function is OBSOLTED in this example. Use Sprite::Render instead
-*/
-void CGame::Draw(float x, float y, LPTEXTURE tex, RECT* rect)
-{
-	if (tex == NULL) return;
-
-	int spriteWidth = 0;
-	int spriteHeight = 0;
-
-	D3DX10_SPRITE sprite;
-
-	// Set the sprite’s shader resource view
-	sprite.pTexture = tex->getShaderResourceView();
-
-	if (rect == NULL)
-	{
-		// top-left location in U,V coords
-		sprite.TexCoord.x = 0;
-		sprite.TexCoord.y = 0;
-
-		// Determine the texture size in U,V coords
-		sprite.TexSize.x = 1.0f;
-		sprite.TexSize.y = 1.0f;
-
-		spriteWidth = tex->getWidth();
-		spriteHeight = tex->getHeight();
-	}
-	else
-	{
-		sprite.TexCoord.x = rect->left / (float)tex->getWidth();
-		sprite.TexCoord.y = rect->top / (float)tex->getHeight();
-
-		spriteWidth = (rect->right - rect->left + 1);
-		spriteHeight = (rect->bottom - rect->top + 1);
-
-		sprite.TexSize.x = spriteWidth / (float)tex->getWidth();
-		sprite.TexSize.y = spriteHeight / (float)tex->getHeight();
-	}
-
-	// Set the texture index. Single textures will use 0
-	sprite.TextureIndex = 0;
-
-	// The color to apply to this sprite, full color applies white.
-	sprite.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
-
-	//
-	// Build the rendering matrix based on sprite location 
-	//
-
-	// The translation matrix to be created
-	D3DXMATRIX matTranslation;
-
-	// Create the translation matrix
-	D3DXMatrixTranslation(&matTranslation, x, (backBufferHeight - y), 0.1f);
-
-	// Scale the sprite to its correct width and height because by default, DirectX draws it with width = height = 1.0f 
-	D3DXMATRIX matScaling;
-	D3DXMatrixScaling(&matScaling, (FLOAT)spriteWidth, (FLOAT)spriteHeight, 1.0f);
-
-	// Setting the sprite’s position and size
-	sprite.matWorld = (matScaling * matTranslation);
-
-	spriteObject->DrawSpritesImmediate(&sprite, 1, 0, 0);
 }
 
 /*
