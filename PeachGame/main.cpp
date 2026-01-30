@@ -13,6 +13,7 @@
 #include "GameSprites.h"	
 #include "GameObject.h"
 #include "Animations.h"
+#include "SampleKeyEventHandler.h"
 
 #include "Peach.h"
 #include "Mario.h"
@@ -25,10 +26,8 @@ using namespace std;
 #define WINDOW_WIDTH 800
 #define WINDOW_HEIGHT 600
 
-#define TEXTURE_ID_PEACH_IDLE 127	
-#define TEXTURE_ID_BIG_MARIO_IDLE 134
 
-CPeach* peach;
+CPeach* peach = NULL;
 #define PEACH_START_X 10.0f
 #define PEACH_START_Y 100.0f
 #define PEACH_START_VX 0.1f
@@ -40,6 +39,8 @@ CMario* mario;
 #define MARIO_START_Y 200.0f
 #define MARIO_START_VX 0.2f
 #define MARIO_START_VY 0.5f
+
+CSampleKeyEventHandler* keyHandler;
 
 
 LPTEXTURE texPeach = NULL;
@@ -78,29 +79,71 @@ void LoadResources()
 	textures->Add(ID_TEX_PEACH, IDB_PRINCESS_PEACH); //thêm vào 1 texture, cái texture được thêm chính là asset sheet của Peach. (ID texture: tự định nghĩa, ID của resource muốn nạp: Ở trong resource.h có định nghĩa)
 
 	CSprites* sprites = CSprites::GetInstance(); //tạo sprites
+	CAnimations* animations = CAnimations::GetInstance();
 
 	LPTEXTURE texPeach = textures->Get(ID_TEX_PEACH); //texture của Peach chỉ Get tới ID Texture mà nó cần
 
 	//giai đoạn cắt ảo tấm texture thành sprite và add vào sprites
 	// ID đầu tiên thì tự đặt, 4 thông số tọa độ, cuối cùng là cái tấm texture mà sẽ bị cắt ảo theo các tọa độ đã nhập
-	//sprites->Add(10001, 10, 58, 39, 89, texPeach);
-	sprites->Add(10002, 239, 58, 258, 89, texPeach);
-	sprites->Add(10003, 269, 58, 288, 89, texPeach);
-	sprites->Add(10004, 299, 58, 319, 89, texPeach);
-	sprites->Add(10005, 329, 58, 348, 89, texPeach);
+	//Peach idle
+	sprites->Add(100000, 10, 13, 22, 30, texPeach);
 
-	CAnimations* animations = CAnimations::GetInstance();
+	//Peach walk
+	sprites->Add(100100, 102, 13, 113, 30, texPeach);
+	sprites->Add(100101, 118, 13, 130, 30, texPeach);
+
+	//Peach skid
+	sprites->Add(100400, 138, 13, 150, 30, texPeach);
+
+	//Peach jump
+	sprites->Add(100200, 66, 13, 78, 30, texPeach);
+
+	//Peach fall
+	sprites->Add(100201, 82, 13, 94, 30, texPeach);
+
+	//Peach die
+	sprites->Add(100700, 639, 35, 652, 52, texPeach);
+
 	LPANIMATION ani;
 
+	//Peach Idle
 	ani = new CAnimation(100); //tạo ra 1 hành động với ttl của mỗi frame = 100
-	//ani->Add(10001);
-	ani->Add(10002);
-	ani->Add(10003);
-	ani->Add(10004);
-	ani->Add(10005);
-	animations->Add(500, ani); //thêm hành động chạy này vô bộ animations với mã animation là 500
+	ani->Add(100000);
+	animations->Add(ID_ANI_PEACH_IDLE, ani);
 
-	peach = new CPeach(PEACH_START_X, PEACH_START_Y,1, PEACH_START_VX, PEACH_START_VY);
+	//Peach walk
+	ani = new CAnimation(100);
+	ani->Add(100100);
+	ani->Add(100101);
+	animations->Add(ID_ANI_PEACH_WALKING, ani);
+
+	//Peach run -> tll bé hơn khi walk để speed nhìn nhanh hơn
+	ani = new CAnimation(50);
+	ani->Add(100100);
+	ani->Add(100101);
+	animations->Add(ID_ANI_PEACH_RUNNING, ani);
+
+	//Peach skid
+	ani = new CAnimation(100);
+	ani->Add(100400);
+	animations->Add(ID_ANI_PEACH_SKID, ani);
+
+	//Peach jump
+	ani = new CAnimation(100);
+	ani->Add(100200);
+	animations->Add(ID_ANI_PEACH_JUMP, ani);
+
+	//peach fall
+	ani = new CAnimation(100);
+	ani->Add(100201);
+	animations->Add(ID_ANI_PEACH_FALL, ani);
+
+	//peach die
+	ani = new CAnimation(100);
+	ani->Add(100700);
+	animations->Add(ID_ANI_PEACH_DIE, ani);
+
+	peach = new CPeach(PEACH_START_X, PEACH_START_Y);
 
 
 	DebugOut((wchar_t*)L"[INFO] Texture loaded Successfully.\n");
@@ -237,6 +280,9 @@ int GameRun()
 		{
 			frameStart = now;
 			Update((DWORD)dt);
+
+			CGame::GetInstance()->ProcessKeyboard();
+
 			Render();
 		}
 		else
@@ -259,8 +305,11 @@ int WINAPI WinMain(
 	if (hWnd == 0) return 0;
 
 	CGame* game = CGame::GetInstance();
-	game->Init(hWnd);
+	game->Init(hWnd, hInstance);
 
+
+	keyHandler = new CSampleKeyEventHandler();
+	game->InitKeyboard(keyHandler);
 
 	SetWindowPos(hWnd, 0, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER);
 

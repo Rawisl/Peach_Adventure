@@ -19,10 +19,14 @@
 
 #define PEACH_GRAVITY			0.002f
 
+#define PEACH_LEVEL_SMALL	1
+#define PEACH_LEVEL_BIG		2   // Ăn nấm
+#define PEACH_LEVEL_FIRE	3   // Ăn hoa (Bắn chưởng)
+#define PEACH_LEVEL_TAIL	4   // Ăn lá cây (Có đuôi)
 
 #pragma region ANIMATION_ID
 
-#define ID_ANI_PEACH_IDLE_RIGHT 100
+#define ID_ANI_PEACH_IDLE 100
 
 #define ID_ANI_PEACH_WALKING 200
 
@@ -30,9 +34,13 @@
 
 #define ID_ANI_PEACH_JUMP 400
 
-#define ID_ANI_PEACH_CROUCHING 500
+#define ID_ANI_PEACH_FALL 500
 
-#define ID_ANI_PEACH_SKID 600
+#define ID_ANI_PEACH_CROUCHING 600
+
+#define ID_ANI_PEACH_SKID 700
+
+#define ID_ANI_PEACH_DIE 800
 
 #pragma endregion
 
@@ -46,39 +54,35 @@ public:
 	enum EPeachState
 	{
 
-		PEACH_STATE_IDLE_RIGHT = 0,
-		PEACH_STATE_IDLE_LEFT = 1,
+		PEACH_STATE_IDLE = 0,
 
 		PEACH_STATE_WALKING_RIGHT = 100,
 		PEACH_STATE_WALKING_LEFT = 101,
 
 		PEACH_STATE_RUNNING_RIGHT = 102,
-		PEACH_STATE_RUNNING_LEFT = 104,
+		PEACH_STATE_RUNNING_LEFT = 103,
 
-		PEACH_STATE_JUMP_RIGHT = 200,
-		PEACH_STATE_JUMP_LEFT = 201,
+		PEACH_STATE_JUMP = 200,
+		PEACH_STATE_JUMP_RELEASE = 201,
 
-		PEACH_STATE_CROUCH_RIGHT = 300, //chỉ khi to
-		PEACH_STATE_CROUCH_LEFT = 301,
+		PEACH_STATE_CROUCH = 300,
+		PEACH_STATE_CROUCH_RELEASE = 301,
 
-		PEACH_STATE_SKID_RIGHT = 400,
-		PEACH_STATE_SKID_LEFT = 401,
+		PEACH_STATE_SKID = 400,
 
-		PEACH_STATE_FALL_RIGHT = 500,
-		PEACH_STATE_FALL_LEFT = 501,
+		PEACH_STATE_CLIMB = 500,
 
-		PEACH_STATE_CLIMB_RIGHT = 600,
-		PEACH_STATE_CLIMB_LEFT = 601,
+		PEACH_STATE_ATTACK = 600,
 
 		PEACH_STATE_DIE = 700, //chỉ khi nhỏ
 
 	};
 
-	CPeach(float x, float y, EPeachState CurrentState = 0,
-		BOOLEAN isBig = false) :CGameObject(x, y)
+	CPeach(float x, float y, EPeachState CurrentState = PEACH_STATE_IDLE,
+		int level = 1) :CGameObject(x, y)
 	{
 		this->CurrentState = CurrentState;
-		this->isBig = isBig;
+		this->level = level;
 		maxVx = 0.0f;
 		ax = 0.0f;
 	};
@@ -86,10 +90,11 @@ public:
 	void Update(DWORD dt); //xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
 	void Render();
 	void SetState(int state);
+	int GetState() { return this->state; }
 
 private:
 	EPeachState CurrentState;
-	BOOLEAN isBig; //to nhỏ để quyết định có crouch đc hay k
+	int level; //Level liên quan đến trạng thái to nhỏ hoặc khi nhặt đồ của player
 	float maxVx;
 	float ax;				// acceleration on x 
 };

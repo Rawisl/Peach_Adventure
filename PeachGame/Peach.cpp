@@ -30,18 +30,63 @@ void CPeach::Update(DWORD dt)
 
 void CPeach::Render()
 {
-	LPANIMATION ani;
+	CAnimations* animations = CAnimations::GetInstance();
+	int aniId = -1;
 
-	//[RED FLAG][TODO]: Student needs to think about how to associate this animation/asset to Mario!!
+	// PEACH is still on air check, this will not work when PEACH is just stand up
+	if (y < GROUND_Y)
+	{
+		aniId = ID_ANI_PEACH_JUMP;
+	}
+	else
+		if (this->state == PEACH_STATE_CROUCH)
+		{
+			aniId = ID_ANI_PEACH_CROUCHING;
+		}
+		else
+		{
+			//check ngồi
+			if (vx == 0)
+			{
+				aniId = ID_ANI_PEACH_IDLE;
+			}
+			// Check đứng yên
+			else if (vx == 0)
+			{
+				aniId = ID_ANI_PEACH_IDLE;
+			}
+			//check di chuyển (vx != 0)
+			else
+			{
+				if (nx * vx < 0) //nếu hướng mặt ngược với hướng đi
+				{
+					aniId = ID_ANI_PEACH_SKID;
+				}
+				else
+				{
+					// Check CHẠY vs ĐI BỘ
+					// Dựa vào State là chuẩn nhất (vì state do ông set lúc bấm phím)
+					if (state == PEACH_STATE_RUNNING_RIGHT || state == PEACH_STATE_RUNNING_LEFT)
+						aniId = ID_ANI_PEACH_RUNNING;
+					else
+						aniId = ID_ANI_PEACH_WALKING;
+				}
+			}
+		}
 
-	ani = CAnimations::GetInstance()->Get(500);
+	if (aniId == -1) aniId = ID_ANI_PEACH_IDLE;
 
-	ani->Render(x, y, nx);
+	// Xử lý lệch tọa độ khi ngồi
+	float d = 0;
+	if (this->state == PEACH_STATE_IDLE) d = PEACH_SIT_HEIGHT_ADJUST;
+
+	animations->Get(aniId)->Render(x, y + d, nx);
 
 }
 
 void CPeach::SetState(int state)
 {
+
 	switch (state)
 	{
 	case PEACH_STATE_RUNNING_RIGHT:
@@ -64,44 +109,44 @@ void CPeach::SetState(int state)
 		ax = -PEACH_ACCEL_WALK_X;
 		nx = -1;
 		break;
-	case PEACH_STATE_JUMP_RIGHT:
-		if (y == GROUND_Y)
+	case PEACH_STATE_JUMP:
+		if (y == GROUND_Y) //sau khi có collision thì thay vào đây biến check OnGround
 		{
-			if (abs(this->vx) == PEACH_RUNNING_SPEED)
-				vy = -PEACH_JUMP_RUN_SPEED_Y;
+			if (abs(this->vx) > PEACH_WALKING_SPEED)
+				vy = -PEACH_JUMP_RUN_SPEED_Y; // Nhảy cao (đà chạy)
 			else
-				vy = -PEACH_JUMP_SPEED_Y;
+				vy = -PEACH_JUMP_SPEED_Y;     // Nhảy thường
 		}
 		break;
 
-	case PEACH_STATE_RELEASE_JUMP:
+	case PEACH_STATE_JUMP_RELEASE:
 		if (vy < 0) vy += PEACH_JUMP_SPEED_Y / 2;
 		break;
 
-	case PEACH_STATE_SIT:
-		if (y == GROUND_Y)
+	case PEACH_STATE_CROUCH:
+		vx = 0;
+		ax = 0;
+		if (this->level == PEACH_LEVEL_SMALL)
 		{
 			state = PEACH_STATE_IDLE;
-			isSitting = true;
-			vx = 0; vy = 0;
+		}
+		else
+		{
 			//y += PEACH_SIT_HEIGHT_ADJUST;
 		}
 		break;
 
-	case PEACH_STATE_SIT_RELEASE:
-		isSitting = false;
+	case PEACH_STATE_CROUCH_RELEASE:
+		//check va chạm trần nhà sau
 		state = PEACH_STATE_IDLE;
 		//y -= PEACH_SIT_HEIGHT_ADJUST;
 		break;
 
-	case PEACH_STATE_IDLE_RIGHT:
+	case PEACH_STATE_IDLE:
 		ax = 0.0f;
 		vx = 0.0f;
-		nx = 1;
-	case PEACH_STATE_IDLE_LEFT:
-		nx = -1;
 		break;
 	}
-
 	CGameObject::SetState(state);
+
 }

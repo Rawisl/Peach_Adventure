@@ -6,6 +6,13 @@
 #include "Texture.h"
 #define MAX_FRAME_RATE 60
 
+#define DIRECTINPUT_VERSION 0x0800
+#include <dinput.h>
+
+#include "KeyEventHandler.h"
+
+#define KEYBOARD_BUFFER_SIZE 1024
+#define KEYBOARD_STATE_SIZE 256
 //GAME FRAMEWORK
 class CGame
 {
@@ -22,9 +29,20 @@ class CGame
 
 	ID3DX10Sprite* spriteObject = NULL;				// Sprite handling object 
 
+
+	LPDIRECTINPUT8       di;		// The DirectInput object         
+	LPDIRECTINPUTDEVICE8 didv;		// The keyboard device 
+
+	BYTE  keyStates[KEYBOARD_STATE_SIZE];			// DirectInput keyboard state buffer 
+	DIDEVICEOBJECTDATA keyEvents[KEYBOARD_BUFFER_SIZE];		// Buffered keyboard data
+
+	LPKEYEVENTHANDLER keyHandler;
+
+	HINSTANCE hInstance;
+
 public:
 	// Init DirectX, Sprite Handler
-	bool Init(HWND hWnd);
+	bool Init(HWND hWnd, HINSTANCE hInstance);
 
 	//
 	// Draw a portion or ALL the texture at position (x,y) on the screen
@@ -54,6 +72,11 @@ public:
 	int GetBackBufferHeight() { return backBufferHeight; }
 
 	static CGame* GetInstance();
+
+	// Keyboard related functions 
+	void InitKeyboard(LPKEYEVENTHANDLER handler);
+	int IsKeyDown(int KeyCode);
+	void ProcessKeyboard();
 
 	~CGame();
 };
