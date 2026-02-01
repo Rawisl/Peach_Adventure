@@ -15,7 +15,8 @@ void CSampleKeyEventHandler::OnKeyDown(int KeyCode)
 	switch (KeyCode)
 	{
 	case DIK_S:
-		peach->SetState(CPeach::PEACH_STATE_JUMP); // Gọi thẳng tên, quá nhanh gọn!
+	case DIK_UPARROW:
+		peach->SetState(CPeach::PEACH_STATE_JUMP); // Gọi thẳng tên
 		break;
 	}
 }
@@ -28,6 +29,7 @@ void CSampleKeyEventHandler::OnKeyUp(int KeyCode)
 	switch (KeyCode)
 	{
 	case DIK_S:
+	case DIK_UPARROW:
 		peach->SetState(CPeach::PEACH_STATE_JUMP_RELEASE);
 		break;
 

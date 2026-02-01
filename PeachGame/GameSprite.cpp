@@ -51,8 +51,31 @@ void CGameSprite::Draw(float x, float y, int nx)
 	}
 
 	//tính ma trận tọa độ
+// 1. Tính một nửa kích thước (Bán kính)
+	float pivotX = this->spriteWidth / 2.0f;
+	float pivotY = this->spriteHeight / 2.0f;
+
+	// 2. Tính tọa độ CẠNH TRÁI và CẠNH TRÊN (Raw)
+	// (Đây là vị trí thực sự mà pixel đầu tiên được vẽ)
+	float rawLeft = x - pivotX;
+	float rawTop = (g->GetBackBufferHeight() - y) - pivotY;
+
+	// 3. LÀM TRÒN CẠNH (Snap to Pixel Grid)
+	// Bắt buộc cạnh trái phải nằm ở số nguyên (ví dụ 89.5 -> 89.0 hoặc 90.0)
+	float snapLeft = floor(rawLeft);
+	float snapTop = floor(rawTop);
+
+	// 4. TÍNH LẠI TÂM MỚI TỪ CẠNH ĐÃ LÀM TRÒN
+	// Dịch ngược lại để lấy tâm vẽ
+	float newCenterX = snapLeft + pivotX;
+	float newCenterY = snapTop + pivotY;
+
+	// 5. Tạo ma trận từ TÂM MỚI này
 	D3DXMATRIX matTranslation;
-	D3DXMatrixTranslation(&matTranslation, x, (g->GetBackBufferHeight() - y), 0.1f);
+	D3DXMatrixTranslation(&matTranslation, newCenterX, newCenterY, 0.1f);
+
+	//D3DXMATRIX matTranslation;
+	//D3DXMatrixTranslation(&matTranslation, x, (g->GetBackBufferHeight() - y), 0.1f);
 
 	// matScaling bây giờ mặc định là (width, height) dương, lấy từ sprite gốc
 	D3DXMATRIX matScaling;

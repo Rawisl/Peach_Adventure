@@ -1,7 +1,6 @@
 ﻿#include "Peach.h"
 #include "Animation.h"
 #include "Animations.h"
-
 void CPeach::Update(DWORD dt)
 {
 	x += vx * dt;
@@ -80,7 +79,7 @@ void CPeach::Render()
 	float d = 0;
 	if (this->state == PEACH_STATE_IDLE) d = PEACH_SIT_HEIGHT_ADJUST;
 
-	animations->Get(aniId)->Render(x, y + d, nx);
+	animations->Get(aniId)->Render(floor(x), floor(y + d), nx);
 
 }
 

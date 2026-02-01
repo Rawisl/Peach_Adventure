@@ -46,6 +46,7 @@ CSampleKeyEventHandler* keyHandler;
 LPTEXTURE texPeach = NULL;
 LPTEXTURE texMario = NULL;
 
+
 //Test class Window Procedure
 LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -190,8 +191,8 @@ void Render()
 
 		//mario->Render();
 
-		// Uncomment this line to see how to draw a porttion of a texture  
-		//g->Draw(10, 10, texPeach, 215, 120, 234, 137);
+		 //Uncomment this line to see how to draw a porttion of a texture  
+		//game->Draw(10, 10, texPeach, 215, 120, 234, 137);
 
 		// Finish up and send the sprites to the hardware
 		spriteHandler->End();
