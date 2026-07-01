@@ -4,7 +4,8 @@
 #include "Peach.h"
 #include <dinput.h>
 
-extern CPeach* peach; 
+extern CPeach* peach;
+
 void CSampleKeyEventHandler::OnKeyDown(int KeyCode)
 {
 	DebugOut(L"[INFO] KeyDown: %d\n", KeyCode);

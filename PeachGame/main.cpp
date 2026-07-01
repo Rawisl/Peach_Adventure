@@ -1,6 +1,7 @@
 ﻿/*Tìm hiểu về tác dụng của double buffering: https://www.youtube.com/watch?v=DIh3KlG99LY */
 
 #include <Windows.h>
+#include "EngineTest.h"
 #include <d3d10.h>
 #include <d3dx10.h>
 
