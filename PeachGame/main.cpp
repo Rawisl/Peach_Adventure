@@ -15,7 +15,7 @@
 #include "GameObject.h"
 #include "Animations.h"
 #include "SampleKeyEventHandler.h"
-
+#include "Camera.h"
 #include "Peach.h"
 #include "Mario.h"
 using namespace std;
@@ -153,15 +153,37 @@ void LoadResources()
 
 void Update(DWORD dt)
 {
-	/*
-	for (int i=0;i<n;i++)
-		objects[i]->Update(dt);
-	*/
-
 	peach->Update(dt);
 
-	//mario->Update(dt);
+	// --- THUẬT TOÁN CAMERA PUSH BOX ---
+	CCamera* cam = CCamera::GetInstance();
+	float cx = cam->GetCamX();
+	float cy = cam->GetCamY();
 
+	// 1. Lấy chiều rộng màn hình THẬT đã render (tránh dùng hardcode 800)
+	int screenWidth = CGame::GetInstance()->GetBackBufferWidth();
+
+	// 2. Xác định điểm chốt (Push Line) - nằm ngay giữa màn hình
+	float push_line = cx + (screenWidth / 2.0f);
+
+	// 3. Logic đẩy (Chỉ đẩy tới, giống Mario Bros gốc)
+	if (peach->GetX() > push_line)
+	{
+		cx = peach->GetX() - (screenWidth / 2.0f);
+	}
+
+	// (Tùy chọn): Nếu muốn camera lùi được khi quay lại cạnh trái màn hình thì mở comment ra
+	/*
+	if (peach->GetX() < cx)
+	{
+		cx = peach->GetX();
+	}
+	*/
+
+	// 4. Khóa trục Y (chỉ bám theo khi cần thiết, tạm thời set 0)
+	cy = 0.0f;
+
+	cam->SetCamPos(cx, cy);
 }
 
 void Render()
@@ -187,7 +209,7 @@ void Render()
 
 
 
-		peach->Render(); //gọi render ở gameobject, từ đó gọi về hàm draw trong CGame, cái DrawSpritesImmediate nằm trong cGame, render ra 1 frame
+		peach->Render(CCamera::GetInstance()); // Dùng camera thật. gọi render ở gameobject, từ đó gọi về hàm draw trong CGame, cái DrawSpritesImmediate nằm trong cGame, render ra 1 frame
 		//Việc chuyển động ra sao thì ở hàm update, update frame rồi render frame đó lên, kiểu v
 
 		//mario->Render();
@@ -223,20 +245,28 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	wc.lpszClassName = APP_CLASS; //tên Window class
 
 	RegisterClassEx(&wc); //đăng ký cái cửa sổ đó
+	// 1. Lấy độ phân giải của màn hình máy tính đang chạy game
+	int screenWidth = GetSystemMetrics(SM_CXSCREEN);
+	int screenHeight = GetSystemMetrics(SM_CYSCREEN);
 
-	HWND hWnd =
-		CreateWindow(
-			APP_CLASS,
-			WINDOW_TITLE,
-			WS_OVERLAPPEDWINDOW, // Kiểu hiển thị khi mới chạy cửa sổ: WS_EX_TOPMOST | WS_VISIBLE | WS_POPUP,... <- thử để hiểu
-			CW_USEDEFAULT,
-			CW_USEDEFAULT,
-			ScreenWidth,
-			ScreenHeight,
-			NULL,
-			NULL,
-			hInstance,
-			NULL);
+	// 2. Chốt chiều cao cửa sổ game (chiếm 80% màn hình thật để không bị lẹm Taskbar)
+	int windowHeight = (int)(screenHeight * 0.8f);
+
+	// 3. Ép chiều rộng theo đúng tỉ lệ 4:3 của Mario
+	int windowWidth = (int)(windowHeight * (4.0f / 3.0f));
+
+	// 4. Tính toán tọa độ X, Y để spawn cửa sổ ngay chính giữa màn hình
+	int windowX = (screenWidth - windowWidth) / 2;
+	int windowY = (screenHeight - windowHeight) / 2;
+
+	// 5. Khởi tạo Window với các biến vừa tính toán
+	HWND hWnd = CreateWindow(
+		L"PeachGameWindow", // Tên class (tùy ông định nghĩa)
+		L"Peach's Adventure", // Tiêu đề cửa sổ
+		WS_OVERLAPPEDWINDOW, // Style cửa sổ
+		windowX, windowY,    // Tọa độ spawn
+		windowWidth, windowHeight, // Kích thước ép chuẩn 4:3
+		NULL, NULL, hInstance, NULL);
 
 	if (!hWnd) //không tạo được thì xuất lỗi
 	{
@@ -312,9 +342,6 @@ int WINAPI WinMain(
 
 	keyHandler = new CSampleKeyEventHandler();
 	game->InitKeyboard(keyHandler);
-
-	SetWindowPos(hWnd, 0, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, SWP_NOMOVE | SWP_NOOWNERZORDER | SWP_NOZORDER);
-
 
 	LoadResources();
 	GameRun();

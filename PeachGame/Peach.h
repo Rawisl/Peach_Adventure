@@ -89,7 +89,7 @@ public:
 	};
 
 	void Update(DWORD dt); //xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
-	void Render();
+	void Render(CCamera* cam) override;
 	void SetState(int state);
 	int GetState() { return this->state; }
 

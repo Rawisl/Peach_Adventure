@@ -1,4 +1,4 @@
-#include"pch.h"
+﻿#include"pch.h"
 #include "Animation.h"
 void CAnimation::Add(int spriteId, DWORD time)
 {
@@ -10,9 +10,9 @@ void CAnimation::Add(int spriteId, DWORD time)
 	frames.push_back(frame);
 }
 
-void CAnimation::Render(float x, float y, int nx)
+void CAnimation::Render(float x, float y, float cx, float cy, int nx)
 {
-	ULONGLONG now = GetTickCount64();
+	DWORD now = GetTickCount64();
 	if (currentFrame == -1)
 	{
 		currentFrame = 0;
@@ -26,11 +26,9 @@ void CAnimation::Render(float x, float y, int nx)
 			currentFrame++;
 			lastFrameTime = now;
 			if (currentFrame == frames.size()) currentFrame = 0;
-			//DebugOut(L"now: %d, lastFrameTime: %d, t: %d\n", now, lastFrameTime, t);
 		}
-
 	}
 
-	frames[currentFrame]->GetSprite()->Draw(x, y, nx);
+	// Truyền tiếp cx, cy xuống Sprite
+	frames[currentFrame]->GetSprite()->Draw(x, y, cx, cy, nx);
 }
-
