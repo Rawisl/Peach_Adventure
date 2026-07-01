@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 #include <d3dx10.h>
+#include "Camera.h"
 class CGameObject
 {
 protected:
@@ -31,8 +32,7 @@ public:
 
 
 	virtual void Update(DWORD dt) = 0;
-	virtual void Render() = 0;
-
+	virtual void Render(CCamera* cam = CCamera::GetInstance()) = 0;
 	~CGameObject();
 };
 typedef CGameObject* LPGAMEOBJECT;

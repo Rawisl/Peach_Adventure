@@ -27,7 +27,7 @@ void CPeach::Update(DWORD dt)
 	//if (vx < 0 && x < 0) x = 0;
 }
 
-void CPeach::Render()
+void CPeach::Render(CCamera* cam)
 {
 	CAnimations* animations = CAnimations::GetInstance();
 	int aniId = -1;
@@ -84,8 +84,7 @@ void CPeach::Render()
 	float d = 0;
 	if (this->state == PEACH_STATE_IDLE) d = PEACH_SIT_HEIGHT_ADJUST;
 
-	animations->Get(aniId)->Render(floor(x), floor(y + d), nx);
-
+	animations->Get(aniId)->Render(floor(x), floor(y + d), cam->GetCamX(), cam->GetCamY(), nx);
 }
 
 void CPeach::SetState(int state)
