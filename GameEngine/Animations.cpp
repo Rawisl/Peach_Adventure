@@ -1,3 +1,4 @@
+#include"pch.h"
 #include "Animations.h"
 
 CAnimations* CAnimations::__instance = NULL;

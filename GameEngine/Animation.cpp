@@ -1,5 +1,5 @@
+#include"pch.h"
 #include "Animation.h"
-
 void CAnimation::Add(int spriteId, DWORD time)
 {
 	int t = time;

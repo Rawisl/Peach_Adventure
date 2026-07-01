@@ -1,7 +1,10 @@
-﻿#include "debug.h"
+﻿#include"pch.h"
+#include "debug.h"
 #include "Game.h"
 
 CGame* CGame::__instance = NULL;
+
+
 
 /* Initialize DirectX, create a Direct3D device for rendering within the window, initial Sprite library for rendering 2D images - hWnd: Application window handle */
 bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
@@ -13,8 +16,8 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 	RECT r;
 	GetClientRect(hWnd, &r); //VD: 800x600 thì hàm này trả về (0,0,800,600) với (left,top,right,bottom). Sau viết vòng lặp quét pixel thì ghi <right, <bottom.
 
-	backBufferWidth = r.right - r.left;
-	backBufferHeight = r.bottom - r.top;
+	backBufferWidth = (r.right - r.left);
+	backBufferHeight = (r.bottom - r.top);
 
 	// Create & clear the DXGI_SWAP_CHAIN_DESC structure
 	DXGI_SWAP_CHAIN_DESC swapChainDesc;
@@ -117,7 +120,6 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 
 	D3DXMATRIX matProjection;
 
-	// Create the projection matrix using the values in the viewport
 	D3DXMatrixOrthoOffCenterLH(&matProjection,
 		(float)viewPort.TopLeftX,
 		(float)viewPort.Width,
@@ -150,6 +152,7 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 		return false;
 	}
 	DebugOut((wchar_t*)L"[INFO] InitDirectX has been successful\n");
+
 
 	return true;
 }
@@ -186,6 +189,7 @@ LPTEXTURE CGame::LoadTexture(int ResourceID)
 	ZeroMemory(&LoadInfo, sizeof(LoadInfo));
 	LoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
 	LoadInfo.Format = DXGI_FORMAT_FROM_FILE;
+	LoadInfo.MipLevels = 1;
 
 	//Tạo Texture từ vùng nhớ đó (FromMemory), dùng hàm này để không quan tâm Resource Type là gì
 	//Lưu trực tiếp vào biến _rsview của class

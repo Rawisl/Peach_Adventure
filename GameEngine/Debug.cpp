@@ -1,3 +1,4 @@
+#include"pch.h"
 #include "Debug.h"
 #include <Windows.h>
 

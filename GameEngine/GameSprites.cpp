@@ -1,4 +1,5 @@
-﻿#include "GameSprites.h"
+﻿#include"pch.h"
+#include "GameSprites.h"
 #include "Game.h"
 #include "debug.h"
 

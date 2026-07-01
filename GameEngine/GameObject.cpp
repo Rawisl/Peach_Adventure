@@ -1,3 +1,4 @@
+#include"pch.h"
 #include <d3dx9.h>
 #include "GameObject.h"
 

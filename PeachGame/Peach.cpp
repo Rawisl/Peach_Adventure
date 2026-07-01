@@ -1,7 +1,6 @@
 ﻿#include "Peach.h"
 #include "Animation.h"
 #include "Animations.h"
-
 void CPeach::Update(DWORD dt)
 {
 	x += vx * dt;
@@ -24,8 +23,8 @@ void CPeach::Update(DWORD dt)
 	}
 
 	// simple screen edge collision!!!
-	if (vx > 0 && x > 290) x = 290;
-	if (vx < 0 && x < 0) x = 0;
+	//if (vx > 0 && x > 290) x = 290;
+	//if (vx < 0 && x < 0) x = 0;
 }
 
 void CPeach::Render()
@@ -36,9 +35,13 @@ void CPeach::Render()
 	// PEACH is still on air check, this will not work when PEACH is just stand up
 	if (y < GROUND_Y)
 	{
-		aniId = ID_ANI_PEACH_JUMP;
+		if (vy < 0)
+			aniId = ID_ANI_PEACH_JUMP;
+		else
+			aniId = ID_ANI_PEACH_FALL;
 	}
 	else
+	{
 		if (this->state == PEACH_STATE_CROUCH)
 		{
 			aniId = ID_ANI_PEACH_CROUCHING;
@@ -73,6 +76,7 @@ void CPeach::Render()
 				}
 			}
 		}
+	}
 
 	if (aniId == -1) aniId = ID_ANI_PEACH_IDLE;
 
@@ -80,7 +84,7 @@ void CPeach::Render()
 	float d = 0;
 	if (this->state == PEACH_STATE_IDLE) d = PEACH_SIT_HEIGHT_ADJUST;
 
-	animations->Get(aniId)->Render(x, y + d, nx);
+	animations->Get(aniId)->Render(floor(x), floor(y + d), nx);
 
 }
 
@@ -120,7 +124,10 @@ void CPeach::SetState(int state)
 		break;
 
 	case PEACH_STATE_JUMP_RELEASE:
-		if (vy < 0) vy += PEACH_JUMP_SPEED_Y / 2;
+		if (vy < 0)
+		{
+			vy += PEACH_JUMP_SPEED_Y / 2;
+		}
 		break;
 
 	case PEACH_STATE_CROUCH:
