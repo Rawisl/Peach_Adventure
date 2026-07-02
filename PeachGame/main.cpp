@@ -5,6 +5,8 @@
 #include <d3d10.h>
 #include <d3dx10.h>
 
+#include "Map.h"
+
 #include "Game.h"
 #include "Debug.h"
 
@@ -48,6 +50,9 @@ LPTEXTURE texPeach = NULL;
 LPTEXTURE texMario = NULL;
 
 
+CMap* gameMap = NULL;
+#define ID_TEX_MAP 10
+
 //Test class Window Procedure
 LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -76,9 +81,10 @@ LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 void LoadResources()
 {
+
 	CTextures* textures = CTextures::GetInstance(); //tạo textures
 
-	textures->Add(ID_TEX_PEACH, IDB_PRINCESS_PEACH); //thêm vào 1 texture, cái texture được thêm chính là asset sheet của Peach. (ID texture: tự định nghĩa, ID của resource muốn nạp: Ở trong resource.h có định nghĩa)
+	textures->Add(ID_TEX_PEACH, L"Resources\\Peach\\Princess_Peach.png", IDB_PRINCESS_PEACH); //thêm vào 1 texture, cái texture được thêm chính là asset sheet của Peach. (ID texture: tự định nghĩa, ID của resource muốn nạp: Ở trong resource.h có định nghĩa)
 
 	CSprites* sprites = CSprites::GetInstance(); //tạo sprites
 	CAnimations* animations = CAnimations::GetInstance();
@@ -87,24 +93,26 @@ void LoadResources()
 
 	//giai đoạn cắt ảo tấm texture thành sprite và add vào sprites
 	// ID đầu tiên thì tự đặt, 4 thông số tọa độ, cuối cùng là cái tấm texture mà sẽ bị cắt ảo theo các tọa độ đã nhập
+// Cũ: 10, 13, 22, 30 -> Mới: 10, 13, 23, 31 (Right + 1, Bottom + 1)
+
 	//Peach idle
-	sprites->Add(100000, 10, 13, 22, 30, texPeach);
+	sprites->Add(100000, 10, 13, 23, 31, texPeach);
 
 	//Peach walk
-	sprites->Add(100100, 102, 13, 113, 30, texPeach);
-	sprites->Add(100101, 118, 13, 130, 30, texPeach);
+	sprites->Add(100100, 102, 13, 114, 31, texPeach);
+	sprites->Add(100101, 118, 13, 131, 31, texPeach);
 
 	//Peach skid
-	sprites->Add(100400, 138, 13, 150, 30, texPeach);
+	sprites->Add(100400, 138, 13, 151, 31, texPeach);
 
 	//Peach jump
-	sprites->Add(100200, 66, 13, 78, 30, texPeach);
+	sprites->Add(100200, 66, 13, 79, 31, texPeach);
 
 	//Peach fall
-	sprites->Add(100201, 82, 13, 94, 30, texPeach);
+	sprites->Add(100201, 82, 13, 95, 31, texPeach);
 
 	//Peach die
-	sprites->Add(100700, 639, 35, 652, 52, texPeach);
+	sprites->Add(100700, 639, 35, 653, 53, texPeach);
 
 	LPANIMATION ani;
 
@@ -144,6 +152,42 @@ void LoadResources()
 	ani = new CAnimation(100);
 	ani->Add(100700);
 	animations->Add(ID_ANI_PEACH_DIE, ani);
+
+	// --- BẮT ĐẦU PHẦN LOAD MAP ---
+	// Tham số thứ 3 (ResourceID) tạm thời để 0 vì đang đọc bằng filePath ở chế độ _DEBUG
+	textures->Add(ID_TEX_MAP, L"Resources\\TileSet\\super-tilesets.png", 0);
+	LPTEXTURE texMap = textures->Get(ID_TEX_MAP);
+
+	// Tự động cắt tấm ảnh nền của Mario thành hàng trăm tile nhỏ
+	int texBaseId = 2000;
+	int tileSize = 16;
+	int padding = 1;
+	int spacing = 1;
+
+
+	int columns = 80;
+	int rows = 193;
+
+	for (int r = 0; r < rows; r++)
+	{
+		for (int c = 0; c < columns; c++)
+		{
+			int tileId = texBaseId + (r * columns + c);
+
+			// Áp dụng công thức cộng bù viền và khoảng cách
+			int left = padding + c * (tileSize + spacing);
+			int top = padding + r * (tileSize + spacing);
+			int right = left + tileSize;
+			int bottom = top + tileSize;
+
+			sprites->Add(tileId, left, top, right, bottom, texMap);
+		}
+	}
+
+	// Yêu cầu CMap đọc JSON và lắp ráp thế giới
+	gameMap = new CMap();
+	gameMap->LoadMap("Resources\\Map\\Level_0.json", texBaseId);
+	// --- KẾT THÚC PHẦN LOAD MAP ---
 
 	peach = new CPeach(PEACH_START_X, PEACH_START_Y);
 
@@ -216,6 +260,12 @@ void Render()
 
 		 //Uncomment this line to see how to draw a porttion of a texture  
 		//game->Draw(10, 10, texPeach, 215, 120, 234, 137);
+
+		if (gameMap != NULL)
+		{
+			gameMap->Render(CCamera::GetInstance());
+		}
+
 
 		// Finish up and send the sprites to the hardware
 		spriteHandler->End();

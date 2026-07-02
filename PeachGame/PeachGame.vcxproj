@@ -179,6 +179,7 @@
     <Image Include="Resources\Icon\Peach_Head.png" />
     <Image Include="Resources\Mario\Big_Mario_Idle.png" />
     <Image Include="Resources\Peach\Peach_Idle.png" />
+    <Image Include="Resources\TileSet\super-tilesets.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Cursor\cursor.cur" />

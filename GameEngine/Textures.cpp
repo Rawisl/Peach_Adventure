@@ -19,24 +19,23 @@ CTextures* CTextures::GetInstance()
 	return __instance;
 }
 
-void CTextures::Add(int id, int ResourceID)
+void CTextures::Add(int id, LPCWSTR filePath, int ResourceID)
 {
-	//Kiểm tra id này đã có trong kho chưa, có r thì thôi, ko load vào resource vào id đó
 	if (textures.find(id) != textures.end())
 	{
 		DebugOut(L"[ERROR] Id number %d in CTextures was used, please change id!\n", id);
 		return;
 	}
-	else //id chưa được dùng thì load vào id này
+	else
 	{
-		LPTEXTURE tex = CGame::GetInstance()->LoadTexture(ResourceID);
+		// Cập nhật lời gọi hàm
+		LPTEXTURE tex = CGame::GetInstance()->LoadTexture(filePath, ResourceID);
 		if (tex != NULL)
 		{
 			textures[id] = tex;
 		}
 	}
 }
-
 LPTEXTURE CTextures::Get(unsigned int i)
 {
 	LPTEXTURE t = textures[i];

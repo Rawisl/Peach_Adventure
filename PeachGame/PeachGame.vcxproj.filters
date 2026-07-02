@@ -81,6 +81,9 @@
     <Image Include="Resources\Mario\Big_Mario_Idle.png">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="Resources\TileSet\super-tilesets.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Cursor\cursor.cur">
