@@ -20,9 +20,8 @@ CGameSprite::CGameSprite(int id, int left, int top, int right, int bottom, LPTEX
 	sprite.TexCoord.x = this->left / texWidth;
 	sprite.TexCoord.y = this->top / texHeight;
 
-	// Sửa tại đây: Bỏ + 1 để kích thước sprite chuẩn 16x16
-	this->spriteWidth = (this->right - this->left+1);
-	this->spriteHeight = (this->bottom - this->top+1);
+	this->spriteWidth = (this->right - this->left);
+	this->spriteHeight = (this->bottom - this->top);
 
 	sprite.TexSize.x = spriteWidth / texWidth;
 	sprite.TexSize.y = spriteHeight / texHeight;
