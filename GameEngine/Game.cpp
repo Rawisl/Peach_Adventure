@@ -1,7 +1,6 @@
 ﻿#include"pch.h"
 #include "debug.h"
 #include "Game.h"
-
 CGame* CGame::__instance = NULL;
 
 

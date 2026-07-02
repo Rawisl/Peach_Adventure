@@ -29,6 +29,8 @@ void CAnimation::Render(float x, float y, float cx, float cy, int nx)
 		}
 	}
 
-	// Truyền tiếp cx, cy xuống Sprite
-	frames[currentFrame]->GetSprite()->Draw(x, y, cx, cy, nx);
+	// Chuyển đổi nx (-1 hoặc 1) của GameObject sang flipFlag (0 hoặc 1) của Sprite
+	int flipFlag = (nx < 0) ? 1 : 0;
+
+	frames[currentFrame]->GetSprite()->Draw(x, y, cx, cy, flipFlag);
 }
