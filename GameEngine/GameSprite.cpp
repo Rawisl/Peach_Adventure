@@ -15,26 +15,20 @@ CGameSprite::CGameSprite(int id, int left, int top, int right, int bottom, LPTEX
 	float texWidth = (float)tex->getWidth();
 	float texHeight = (float)tex->getHeight();
 
-	// Set the sprite’s shader resource view
 	sprite.pTexture = tex->getShaderResourceView();
 
-	// top-left location in U,V coords
 	sprite.TexCoord.x = this->left / texWidth;
 	sprite.TexCoord.y = this->top / texHeight;
 
-	this->spriteWidth = (this->right - this->left + 1);
-	this->spriteHeight = (this->bottom - this->top + 1);
+	// Sửa tại đây: Bỏ + 1 để kích thước sprite chuẩn 16x16
+	this->spriteWidth = (this->right - this->left+1);
+	this->spriteHeight = (this->bottom - this->top+1);
 
-	// Determine the texture size in U,V coords
 	sprite.TexSize.x = spriteWidth / texWidth;
 	sprite.TexSize.y = spriteHeight / texHeight;
 
-	// The color to apply to this sprite, full color applies white.
 	sprite.ColorModulate = D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f);
-
-	// Set the texture index. Single textures will use 0
 	sprite.TextureIndex = 0;
-
 }
 
 void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)

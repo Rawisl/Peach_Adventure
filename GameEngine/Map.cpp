@@ -3,22 +3,21 @@
 #include <fstream>
 #include "json.hpp"
 #include "Debug.h"
+#include "ResourceManager.h"
 
 using json = nlohmann::json;
 
 void CMap::LoadMap(const string& filePath, int texBaseId)
 {
-	ifstream f(filePath);
-	if (!f.is_open())
+	string jsonData = CResourceManager::GetInstance()->GetTextData(filePath, 0);
+	if (jsonData == "")
 	{
-		DebugOut(L"[ERROR] Failed to open LDtk Map file\n");
+		DebugOut(L"[ERROR] Failed to load map data\n");
 		return;
 	}
 
-	// Đọc toàn bộ nội dung file vào biến data
-	json data = json::parse(f);
+	json data = json::parse(jsonData);
 
-	// Lấy dữ liệu level đầu tiên (Level_0)
 	auto& level = data["levels"][0];
 	auto& layerInstances = level["layerInstances"];
 

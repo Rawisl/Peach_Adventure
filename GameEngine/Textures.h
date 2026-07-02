@@ -16,7 +16,7 @@ private:
 	unordered_map<int, LPTEXTURE> textures;
 public:
 	CTextures();
-	void Add(int id, int ResourceID);
+	void Add(int id, LPCWSTR filePath, int ResourceID);
 	LPTEXTURE Get(unsigned int i);
 	void Clear();
 

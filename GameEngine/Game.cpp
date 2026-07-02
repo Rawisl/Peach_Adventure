@@ -152,68 +152,66 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 	}
 	DebugOut((wchar_t*)L"[INFO] InitDirectX has been successful\n");
 
-
 	return true;
 }
 
 /*
 	Utility function to wrap D3DX10CreateTextureFromFileEx
 */
-LPTEXTURE CGame::LoadTexture(int ResourceID)
+LPTEXTURE CGame::LoadTexture(LPCWSTR filePath, int ResourceID)
 {
-	//không làm hàm load theo cách trong sách vì cách load resource từ đường dẫn bên ngoài vào khác với load resource được nhúng thẳng vào trong project
-
-	//tìm xem có tồn tại ID resource không
-	HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(ResourceID), L"PNG");
-	if (!hResInfo)
-	{
-		DebugOut((wchar_t*)L"[ERROR] FindResource failed! Check the ", ResourceID, " or type 'PNG'\n", _W(__FILE__), __LINE__);
-		return NULL;
-	}
-
-	//tồn tại thì nạp vào RAM
-	HGLOBAL hResData = LoadResource(GetModuleHandle(NULL), hResInfo);
-	if (!hResData)
-	{
-		DebugOut((wchar_t*)L"[ERROR] LoadResource failed!\n", _W(__FILE__), __LINE__);
-		return NULL;
-	}
-
-	//nạp xong rồi khóa con trỏ chỉ tới dữ liệu đó trong RAM
-	void* pData = LockResource(hResData);
-	DWORD Size = SizeofResource(GetModuleHandle(NULL), hResInfo);
-
-	//Nạp dữ liệu thô đó vào Card màn hình (tạo Texture)
-	D3DX10_IMAGE_LOAD_INFO LoadInfo;
-	ZeroMemory(&LoadInfo, sizeof(LoadInfo));
-	LoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
-	LoadInfo.Format = DXGI_FORMAT_FROM_FILE;
-	LoadInfo.MipLevels = 1;
-
-	//Tạo Texture từ vùng nhớ đó (FromMemory), dùng hàm này để không quan tâm Resource Type là gì
-	//Lưu trực tiếp vào biến _rsview của class
 	ID3D10ShaderResourceView* gSpriteTextureRV = NULL;
-	HRESULT hr = D3DX10CreateShaderResourceViewFromMemory(
-		pD3DDevice,
-		pData,
-		Size,
-		&LoadInfo,
-		NULL,
-		&gSpriteTextureRV,
-		NULL
-	);
+	HRESULT hr;
+
+#ifdef _DEBUG
+	// LUỒNG 1: Đọc từ ổ cứng khi đang phát triển
+	D3DX10_IMAGE_LOAD_INFO FileLoadInfo;
+	ZeroMemory(&FileLoadInfo, sizeof(FileLoadInfo));
+	FileLoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
+	FileLoadInfo.Format = DXGI_FORMAT_FROM_FILE;
+	FileLoadInfo.MipLevels = 1;
+
+	hr = D3DX10CreateShaderResourceViewFromFile(pD3DDevice, filePath, &FileLoadInfo, NULL, &gSpriteTextureRV, NULL);
 
 	if (FAILED(hr))
 	{
-		DebugOut((wchar_t*)L"[ERROR] Failed to create texture from memory\n", _W(__FILE__), __LINE__);
-		return NULL;
+		DebugOut((wchar_t*)L"[WARNING] Failed to load texture from path: %s. Falling back to Resource ID.\n", filePath);
+	}
+#endif
+
+	// LUỒNG 2: Đọc từ RAM hoặc dự phòng khi File bị mất
+	if (gSpriteTextureRV == NULL)
+	{
+		HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(ResourceID), L"PNG");
+		if (!hResInfo)
+		{
+			DebugOut((wchar_t*)L"[ERROR] FindResource failed! ID: %d\n", ResourceID);
+			return NULL;
+		}
+
+		HGLOBAL hResData = LoadResource(GetModuleHandle(NULL), hResInfo);
+		void* pData = LockResource(hResData);
+		DWORD Size = SizeofResource(GetModuleHandle(NULL), hResInfo);
+
+		D3DX10_IMAGE_LOAD_INFO MemLoadInfo;
+		ZeroMemory(&MemLoadInfo, sizeof(MemLoadInfo));
+		MemLoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
+		MemLoadInfo.Format = DXGI_FORMAT_FROM_FILE;
+		MemLoadInfo.MipLevels = 1;
+
+		hr = D3DX10CreateShaderResourceViewFromMemory(pD3DDevice, pData, Size, &MemLoadInfo, NULL, &gSpriteTextureRV, NULL);
+
+		if (FAILED(hr))
+		{
+			DebugOut((wchar_t*)L"[ERROR] Failed to create texture from memory\n");
+			return NULL;
+		}
 	}
 
 	ID3D10Texture2D* tex = NULL;
 	ID3D10Resource* pRes = NULL;
-	gSpriteTextureRV->GetResource(&pRes); // Hàm này trả về ID3D10Resource*
-
-	tex = (ID3D10Texture2D*)pRes; //-> Ép kiểu pRes về Texture2D để gán cho tex
+	gSpriteTextureRV->GetResource(&pRes);
+	tex = (ID3D10Texture2D*)pRes;
 
 	DebugOut((wchar_t*)L"[INFO] Texture loaded successfully!\n");
 

@@ -59,7 +59,7 @@ public:
 		this->Draw(x, y, tex, &rect);
 	}
 
-	LPTEXTURE LoadTexture(int ResourceID);
+	LPTEXTURE LoadTexture(LPCWSTR filePath, int ResourceID);
 
 	ID3D10Device* GetDirect3DDevice() { return this->pD3DDevice; }
 	IDXGISwapChain* GetSwapChain() { return this->pSwapChain; }
