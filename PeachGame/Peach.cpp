@@ -1,32 +1,46 @@
 ﻿#include "Peach.h"
 #include "Animation.h"
 #include "Animations.h"
-void CPeach::Update(DWORD dt)
+// Cập nhật tham số cho Update
+void CPeach::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 {
+	// Tạm thời giữ nguyên logic vật lý cũ, chưa đụng tới coObjects
 	x += vx * dt;
 	y += vy * dt;
-
-	// simple fall down
 	vy += PEACH_GRAVITY * dt;
-
 	vx += ax * dt;
 
 	if (abs(vx) > abs(maxVx)) vx = maxVx;
 
-	DebugOutTitle(L"vx = %0.5f", this->vx);
-
-
-	// BAD & sinful platform collision handling, see next sample for correct collision handling
 	if (y > GROUND_Y)
 	{
 		vy = 0; y = GROUND_Y;
 	}
-
-	// simple screen edge collision!!!
-	//if (vx > 0 && x > 290) x = 290;
-	//if (vx < 0 && x < 0) x = 0;
 }
 
+// Cung cấp tọa độ khung chữ nhật bao quanh Peach
+void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom)
+{
+	left = x;
+	top = y;
+
+	// Kích thước tùy thuộc vào level (To, Nhỏ, Ngồi...)
+	if (this->state == PEACH_STATE_CROUCH)
+	{
+		right = x + PEACH_WIDTH;
+		bottom = y + (PEACH_HEIGHT - PEACH_SIT_HEIGHT_ADJUST);
+	}
+	else if (level == PEACH_LEVEL_BIG)
+	{
+		right = x + BIG_PEACH_WIDTH;
+		bottom = y + BIG_PEACH_HEIGHT;
+	}
+	else
+	{
+		right = x + PEACH_WIDTH;
+		bottom = y + PEACH_HEIGHT;
+	}
+}
 void CPeach::Render(CCamera* cam)
 {
 	CAnimations* animations = CAnimations::GetInstance();

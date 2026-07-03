@@ -87,8 +87,11 @@ public:
 		maxVx = 0.0f;
 		ax = 0.0f;
 	};
+	// Đổi signature của Update xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
+	void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects = NULL) override;
 
-	void Update(DWORD dt); //xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
+	// Thêm hàm lấy Bounding Box
+	void GetBoundingBox(float& left, float& top, float& right, float& bottom) override;
 	void Render(CCamera* cam) override;
 	void SetState(int state);
 	int GetState() { return this->state; }

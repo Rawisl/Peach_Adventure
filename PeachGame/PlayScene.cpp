@@ -145,6 +145,9 @@ void CPlayScene::Load()
 	// --- KẾT THÚC PHẦN LOAD MAP ---
 
 	peach = new CPeach(PEACH_START_X, PEACH_START_Y);
+	objects.push_back(peach);
+
+	// Sau này push thêm Goomba, Nấm, Đất đá vào objects tại đây
 
 	// Gắn bộ xử lý phím ĐỘC QUYỀN cho Scene này
 	this->keyHandler = new CPlaySceneKeyHandler(this);
@@ -154,7 +157,11 @@ void CPlayScene::Load()
 
 void CPlayScene::Update(DWORD dt)
 {
-	peach->Update(dt);
+	//Duyệt qua TẤT CẢ object và truyền mảng objects vào cho chúng nó tự xét va chạm
+	for (size_t i = 0; i < objects.size(); i++)
+	{
+		objects[i]->Update(dt, &objects);
+	}
 
 	// --- THUẬT TOÁN CAMERA PUSH BOX ---
 	CCamera* cam = CCamera::GetInstance();
@@ -204,38 +211,37 @@ void CPlayScene::Render()
 
 		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
 
-		// --- PASS 1: DRAW WORLD SPACE (Có tịnh tiến Camera) ---
-		// Vẽ Map trước để làm nền, sau đó vẽ thực thể đè lên
-		if (gameMap != NULL)
+		if (gameMap != NULL) gameMap->Render(CCamera::GetInstance());
+
+		// PASS 1: Vẽ toàn bộ thực thể trong thế giới
+		for (size_t i = 0; i < objects.size(); i++)
 		{
-			gameMap->Render(CCamera::GetInstance());
+			objects[i]->Render(CCamera::GetInstance());
 		}
 
-		if (peach != NULL)
+		// PASS 2: Vẽ giao diện đè lên trên cùng
+		for (size_t i = 0; i < objects.size(); i++)
 		{
-			peach->Render(CCamera::GetInstance());
-		}
-
-		// --- PASS 2: DRAW SCREEN SPACE UI (Cố định trên màn hình) ---
-		// Sau này thêm class CHUD hiển thị điểm số, máu thì gọi hàm RenderUI() tại đây
-		if (peach != NULL)
-		{
-			peach->RenderUI();
+			objects[i]->RenderUI();
 		}
 
 		spriteHandler->End();
-
 		pSwapChain->Present(0, 0);
 	}
 }
 void CPlayScene::Unload()
 {
 	DebugOut(L"[INFO] Scene %d unloaded!\n", this->id);
-	if (peach != NULL) delete peach;
 	if (gameMap != NULL) delete gameMap;
-
-	peach = NULL;
 	gameMap = NULL;
+
+	// Xóa mọi thứ thông qua list, không gọi delete peach thủ công nữa để tránh Double Free
+	for (size_t i = 0; i < objects.size(); i++)
+	{
+		delete objects[i];
+	}
+	objects.clear();
+	peach = NULL;
 
 	// Giải phóng toàn bộ tài nguyên màn cũ
 	CSprites::GetInstance()->Clear();

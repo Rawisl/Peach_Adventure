@@ -10,8 +10,6 @@
 #include "SceneManager.h"
 #include "PlayScene.h"
 
-using namespace std;
-
 #define APP_CLASS L"PeachGameWindow"
 #define WINDOW_TITLE L"Peach's Adventure"
 #define WINDOW_WIDTH 800

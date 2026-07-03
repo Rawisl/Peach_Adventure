@@ -4,7 +4,6 @@
 
 #include "Texture.h"
 
-using namespace std;
 /*
 	Manage texture database
 */
@@ -13,7 +12,7 @@ class CTextures
 private:
 	static CTextures* __instance;
 
-	unordered_map<int, LPTEXTURE> textures;
+	std::unordered_map<int, LPTEXTURE> textures;
 public:
 	CTextures();
 	void Add(int id, LPCWSTR filePath, int ResourceID);
