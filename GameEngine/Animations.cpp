@@ -1,4 +1,4 @@
-#include"pch.h"
+#include "pch.h"
 #include "Animations.h"
 
 CAnimations* CAnimations::__instance = NULL;
@@ -17,4 +17,15 @@ void CAnimations::Add(int id, LPANIMATION ani)
 LPANIMATION CAnimations::Get(int id)
 {
 	return animations[id];
+}
+
+void CAnimations::Clear()
+{
+	for (auto x : animations)
+	{
+		LPANIMATION ani = x.second;
+		delete ani;
+	}
+
+	animations.clear();
 }

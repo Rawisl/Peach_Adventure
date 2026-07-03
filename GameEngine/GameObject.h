@@ -31,8 +31,14 @@ public:
 	float GetY() { return y; }
 
 
-	virtual void Update(DWORD dt) = 0;
+	// Hàm vẽ cho World Space có trừ đi tọa độ camera
 	virtual void Render(CCamera* cam = CCamera::GetInstance()) = 0;
-	~CGameObject();
+
+	// Hàm vẽ cho Screen Space không dùng camera
+	virtual void RenderUI() {}
+
+	virtual void Update(DWORD dt) = 0;
+
+	virtual ~CGameObject() {}
 };
 typedef CGameObject* LPGAMEOBJECT;

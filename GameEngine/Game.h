@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <Windows.h>
 #include <d3d10.h>
 #include <d3dx10.h>
@@ -60,6 +60,9 @@ public:
 	}
 
 	LPTEXTURE LoadTexture(LPCWSTR filePath, int ResourceID);
+
+	// Thêm hàm này vào phần public của CGame
+	void SetKeyHandler(LPKEYEVENTHANDLER handler) { this->keyHandler = handler; }
 
 	ID3D10Device* GetDirect3DDevice() { return this->pD3DDevice; }
 	IDXGISwapChain* GetSwapChain() { return this->pSwapChain; }

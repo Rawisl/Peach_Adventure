@@ -19,9 +19,6 @@
     <Filter Include="Source Files\Enemies">
       <UniqueIdentifier>{ae08bf39-b468-4953-86e1-74229cf86288}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\Systems">
-      <UniqueIdentifier>{e3641301-c56c-4b3f-ac89-270db9df2696}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Header Files\Characters">
       <UniqueIdentifier>{9d8aa46c-6510-40ac-a9c7-57f2a88c6f54}</UniqueIdentifier>
     </Filter>
@@ -42,7 +39,10 @@
     <ClCompile Include="Peach.cpp">
       <Filter>Source Files\Characters</Filter>
     </ClCompile>
-    <ClCompile Include="SampleKeyEventHandler.cpp">
+    <ClCompile Include="PlaySceneKeyHandler.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayScene.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -56,7 +56,10 @@
     <ClInclude Include="resource.h">
       <Filter>Header Files\Systems</Filter>
     </ClInclude>
-    <ClInclude Include="SampleKeyEventHandler.h">
+    <ClInclude Include="PlaySceneKeyHandler.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayScene.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

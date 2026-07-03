@@ -1,13 +1,15 @@
-﻿#include "SampleKeyEventHandler.h"
+﻿#include "PlaySceneKeyHandler.h"
+#include "PlayScene.h" // PHẢI CÓ DÒNG NÀY
 #include "Debug.h"
 #include "Game.h"
 #include "Peach.h"
 #include <dinput.h>
 
-extern CPeach* peach;
-
-void CSampleKeyEventHandler::OnKeyDown(int KeyCode)
+void CPlaySceneKeyHandler::OnKeyDown(int KeyCode)
 {
+	CPeach* peach = scene->GetPlayer();
+	if (peach == NULL) return;
+
 	DebugOut(L"[INFO] KeyDown: %d\n", KeyCode);
 
 	// Safety Check: Lỡ chưa new Peach mà bấm phím là toang
@@ -22,8 +24,9 @@ void CSampleKeyEventHandler::OnKeyDown(int KeyCode)
 	}
 }
 
-void CSampleKeyEventHandler::OnKeyUp(int KeyCode)
+void CPlaySceneKeyHandler::OnKeyUp(int KeyCode)
 {
+	CPeach* peach = scene->GetPlayer();
 	if (peach == NULL) return;
 
 	DebugOut(L"[INFO] KeyUp: %d\n", KeyCode);
@@ -40,8 +43,9 @@ void CSampleKeyEventHandler::OnKeyUp(int KeyCode)
 	}
 }
 
-void CSampleKeyEventHandler::KeyState(BYTE* states)
+void CPlaySceneKeyHandler::KeyState(BYTE* states)
 {
+	CPeach* peach = scene->GetPlayer();
 	if (peach == NULL) return;
 
 	CGame* game = CGame::GetInstance();
