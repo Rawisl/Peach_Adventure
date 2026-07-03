@@ -162,13 +162,15 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Mario.cpp" />
     <ClCompile Include="Peach.cpp" />
-    <ClCompile Include="SampleKeyEventHandler.cpp" />
+    <ClCompile Include="PlayScene.cpp" />
+    <ClCompile Include="PlaySceneKeyHandler.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mario.h" />
     <ClInclude Include="Peach.h" />
+    <ClInclude Include="PlayScene.h" />
     <ClInclude Include="resource.h" />
-    <ClInclude Include="SampleKeyEventHandler.h" />
+    <ClInclude Include="PlaySceneKeyHandler.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="PeachGame.rc" />

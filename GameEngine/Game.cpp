@@ -301,6 +301,9 @@ void CGame::InitKeyboard(LPKEYEVENTHANDLER handler)
 
 void CGame::ProcessKeyboard()
 {
+	// Thêm chốt chặn này: Nếu Scene hiện tại không có KeyHandler thì bỏ qua, không xử lý phím
+	if (this->keyHandler == NULL) return;
+
 	HRESULT hr;
 
 	// Collect all key states first

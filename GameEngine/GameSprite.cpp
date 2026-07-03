@@ -1,4 +1,4 @@
-﻿#include"pch.h"
+﻿#include "pch.h"
 #include "GameSprite.h"
 #include "Camera.h"
 #include "Game.h"
@@ -35,14 +35,12 @@ void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)
 	CGame* g = CGame::GetInstance();
 	D3DX10_SPRITE spriteToDraw = this->sprite;
 
-	// Xử lý Lật Ngang (Flip X - cờ là 1 hoặc 3)
 	if (flipFlag == 1 || flipFlag == 3)
 	{
 		spriteToDraw.TexCoord.x = this->sprite.TexCoord.x + this->sprite.TexSize.x;
 		spriteToDraw.TexSize.x = -this->sprite.TexSize.x;
 	}
 
-	// Xử lý Lật Dọc (Flip Y - cờ là 2 hoặc 3)
 	if (flipFlag == 2 || flipFlag == 3)
 	{
 		spriteToDraw.TexCoord.y = this->sprite.TexCoord.y + this->sprite.TexSize.y;
@@ -73,4 +71,10 @@ void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)
 	spriteToDraw.matWorld = (matScaling * matTranslation);
 
 	g->GetSpriteHandler()->DrawSpritesImmediate(&spriteToDraw, 1, 0, 0);
+}
+
+void CGameSprite::Draw(float x, float y, int flipFlag)
+{
+	// Tái sử dụng hàm Draw gốc với tọa độ camera nội bộ được ép về 0
+	this->Draw(x, y, 0.0f, 0.0f, flipFlag);
 }
