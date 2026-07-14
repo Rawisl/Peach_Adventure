@@ -101,5 +101,6 @@ private:
 	int level; //Level liên quan đến trạng thái to nhỏ hoặc khi nhặt đồ của player
 	float maxVx;
 	float ax;				// acceleration on x 
+	bool isOnGround;
 };
 

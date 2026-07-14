@@ -16,6 +16,10 @@ protected:
 	float vx;
 	float vy;
 
+	int dt;
+	float dx;
+	float dy;
+
 	int state;
 
 	int nx; //để lật sprite trái phải
@@ -33,6 +37,14 @@ public:
 	int GetState() { return state; }
 	float GetX() { return x; }
 	float GetY() { return y; }
+	float GetDx() { return dx; }
+	float GetDy() { return dy; }
+
+	void GetSpeed(float& vx, float& vy) { vx = this->vx; vy = this->vy; }
+
+	// Mặc định mọi vật (gạch, đất) đều cứng, cản chuyển động.
+	// Sau này con Nấm hay Tiền xu sẽ override hàm này và trả về 0 (cho phép đi xuyên)
+	virtual int IsBlocking() { return 1; }
 
 	// Khai báo khung va chạm AABB
 	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom) = 0;

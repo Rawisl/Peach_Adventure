@@ -9,6 +9,7 @@
 #include "Debug.h"
 #include "resource.h"
 #include "PlaySceneKeyHandler.h"
+#include "Brick.h"
 //CPeach* peach = NULL;
 
 #define PEACH_START_X 10.0f
@@ -147,7 +148,14 @@ void CPlayScene::Load()
 	peach = new CPeach(PEACH_START_X, PEACH_START_Y);
 	objects.push_back(peach);
 
-	// Sau này push thêm Goomba, Nấm, Đất đá vào objects tại đây
+	// TẠO MẶT ĐẤT TEST NHANH (Sẽ dọn dẹp sau khi làm hàm đọc JSON)
+		// Tạo một khối gạch dài 500 pixel, dày 16 pixel, đặt ở tọa độ Y = 130 (hứng ngay dưới chân Peach)
+	CBrick* ground = new CBrick(0.0f, 130.0f, 500.0f, 16.0f);
+	objects.push_back(ground);
+
+	// Tạo một bức tường cao chặn đứng ở tọa độ X = 200
+	CBrick* wall = new CBrick(200.0f, 50.0f, 16.0f, 100.0f);
+	objects.push_back(wall);
 
 	// Gắn bộ xử lý phím ĐỘC QUYỀN cho Scene này
 	this->keyHandler = new CPlaySceneKeyHandler(this);
