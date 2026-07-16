@@ -143,19 +143,28 @@ void CPlayScene::Load()
 	// Yêu cầu CMap đọc JSON và lắp ráp thế giới
 	gameMap = new CMap();
 	gameMap->LoadMap("Resources\\Map\\Level_0.json", texBaseId);
+	// TỰ ĐỘNG HÓA SPAWN COLLISION & THỰC THỂ
+	std::vector<EntityConfig> mapEntities = gameMap->GetEntities();
+	for (size_t i = 0; i < mapEntities.size(); i++)
+	{
+		EntityConfig cfg = mapEntities[i];
+
+		if (cfg.id == "SolidBlock") // Cờ này do CMap tự sinh ra từ IntGrid
+		{
+			CBrick* brick = new CBrick(cfg.x, cfg.y, (float)cfg.width, (float)cfg.height);
+			objects.push_back(brick);
+		}
+		// Sau này thêm Goomba, Nấm, Ống nước... thì chỉ việc nhét if-else vào đây
+		else if (cfg.id == "Goomba")
+		{
+			// objects.push_back(new CGoomba(cfg.x, cfg.y));
+		}
+	}
 	// --- KẾT THÚC PHẦN LOAD MAP ---
 
 	peach = new CPeach(PEACH_START_X, PEACH_START_Y);
 	objects.push_back(peach);
 
-	// TẠO MẶT ĐẤT TEST NHANH (Sẽ dọn dẹp sau khi làm hàm đọc JSON)
-		// Tạo một khối gạch dài 500 pixel, dày 16 pixel, đặt ở tọa độ Y = 130 (hứng ngay dưới chân Peach)
-	CBrick* ground = new CBrick(0.0f, 130.0f, 500.0f, 16.0f);
-	objects.push_back(ground);
-
-	// Tạo một bức tường cao chặn đứng ở tọa độ X = 200
-	CBrick* wall = new CBrick(200.0f, 50.0f, 16.0f, 100.0f);
-	objects.push_back(wall);
 
 	// Gắn bộ xử lý phím ĐỘC QUYỀN cho Scene này
 	this->keyHandler = new CPlaySceneKeyHandler(this);

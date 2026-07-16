@@ -7,22 +7,22 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
 	isOnGround = false;
 	// ==========================================
-	// PHA 1: TÍNH TOÁN THEO LÝ THUYẾT
-	// ==========================================
+		// PHA 1: TÍNH TOÁN THEO LÝ THUYẾT
+		// ==========================================
 	this->dt = dt;
 
 	// Trọng lực kéo xuống
 	vy += PEACH_GRAVITY * dt;
 	vx += ax * dt;
 
-	// Giới hạn vận tốc chạy
-	if (abs(vx) > abs(maxVx)) vx = maxVx;
+	// Giới hạn vận tốc ngang mượt mà (Bảo toàn hướng di chuyển)
+	float limit = abs(maxVx);
+	if (vx > limit) vx = limit;
+	if (vx < -limit) vx = -limit;
 
 	// Tính quãng đường dự kiến đi được trong frame này
 	dx = vx * dt;
 	dy = vy * dt;
-
-	// Xóa bỏ logic chặn GROUND_Y cứng ngày xưa, bây giờ mọi thứ do va chạm quyết định
 
 	// ==========================================
 	// PHA 2: QUÉT VA CHẠM
@@ -200,19 +200,21 @@ void CPeach::SetState(int state)
 		nx = -1;
 		break;
 	case PEACH_STATE_JUMP:
-		if (isOnGround) //sau khi có collision thì thay vào đây biến check OnGround
+		if (isOnGround)
 		{
-			if (abs(this->vx) > PEACH_WALKING_SPEED)
-				vy = -PEACH_JUMP_RUN_SPEED_Y; // Nhảy cao (đà chạy)
+			// Thêm dung sai 0.01f để chống sai số float lúc đi bộ
+			if (abs(this->vx) > PEACH_WALKING_SPEED + 0.01f)
+				vy = -PEACH_JUMP_RUN_SPEED_Y;
 			else
-				vy = -PEACH_JUMP_SPEED_Y;     // Nhảy thường
+				vy = -PEACH_JUMP_SPEED_Y;
 		}
 		break;
 
 	case PEACH_STATE_JUMP_RELEASE:
 		if (vy < 0)
 		{
-			vy += PEACH_JUMP_SPEED_Y / 2;
+			// Cắt đôi lực nhảy hiện tại thay vì cộng cứng một hằng số
+			vy = vy / 2;
 		}
 		break;
 
@@ -237,9 +239,12 @@ void CPeach::SetState(int state)
 
 	case PEACH_STATE_IDLE:
 		ax = 0.0f;
-		vx = 0.0f;
+		// Chỉ phanh cứng vận tốc ngang khi đang đứng trên mặt đất, giữ quán tính khi trên không
+		if (isOnGround)
+		{
+			vx = 0.0f;
+		}
 		break;
 	}
 	CGameObject::SetState(state);
-
 }

@@ -29,14 +29,20 @@ void CPlaySceneKeyHandler::OnKeyUp(int KeyCode)
 	CPeach* peach = scene->GetPlayer();
 	if (peach == NULL) return;
 
-	DebugOut(L"[INFO] KeyUp: %d\n", KeyCode);
 	switch (KeyCode)
 	{
 	case DIK_S:
 	case DIK_UPARROW:
-		peach->SetState(CPeach::PEACH_STATE_JUMP_RELEASE);
+	{
+		// Chỉ cho phép kích hoạt JUMP_RELEASE nếu Peach đang trên không và bay lên
+		float vx, vy;
+		peach->GetSpeed(vx, vy);
+		if (vy < 0)
+		{
+			peach->SetState(CPeach::PEACH_STATE_JUMP_RELEASE);
+		}
 		break;
-
+	}
 	case DIK_DOWN:
 		peach->SetState(CPeach::PEACH_STATE_CROUCH_RELEASE);
 		break;

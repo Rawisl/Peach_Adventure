@@ -26,14 +26,25 @@ void CCollision::SweptAABB(
 	float t_entry;
 	float t_exit;
 
-	t = -1.0f;			// Mặc định là không va chạm
+	t = -1.0f;
 	nx = ny = 0;
 
-	// Tính khoảng cách cần đi để CẠNH ĐẦU TIÊN (entry) và CẠNH CUỐI CÙNG (exit) chạm nhau
+	// --- BẢN VÁ LỖI VA CHẠM MA: BROADPHASE AABB ---
+	// Tạo một khung hộp chứa toàn bộ vị trí hiện tại và tương lai của vật M
+	float bl = dx > 0 ? ml : ml + dx;
+	float bt = dy > 0 ? mt : mt + dy;
+	float br = dx > 0 ? mr + dx : mr;
+	float bb = dy > 0 ? mb + dy : mb;
+
+	// Nếu khung bao quát không hề chạm vào vật S thì chắc chắn không có va chạm
+	if (br < sl || bl > sr || bb < st || bt > sb) return;
+	// ----------------------------------------------
+
+	// Tính khoảng cách cần đi để chạm nhau
 	if (dx > 0)
 	{
-		dx_entry = sl - mr; // Quãng đường từ rìa phải vật M đến rìa trái vật S
-		dx_exit = sr - ml;  // Quãng đường từ rìa trái vật M vượt qua mặt phải vật S
+		dx_entry = sl - mr;
+		dx_exit = sr - ml;
 	}
 	else if (dx < 0)
 	{
@@ -42,13 +53,13 @@ void CCollision::SweptAABB(
 	}
 	else
 	{
-		dx_entry = 0.0f; // Tránh lỗi chia cho 0
+		dx_entry = 0.0f;
 		dx_exit = 0.0f;
 	}
 
-	if (dy > 0) // Trục Y trong DirectX hướng xuống (dy > 0 là đang rơi)
+	if (dy > 0)
 	{
-		dy_entry = st - mb; // Rìa dưới M chạm rìa trên S
+		dy_entry = st - mb;
 		dy_exit = sb - mt;
 	}
 	else if (dy < 0)
@@ -62,7 +73,7 @@ void CCollision::SweptAABB(
 		dy_exit = 0.0f;
 	}
 
-	// Tính thời gian t (Thời gian = Quãng đường / Vận tốc)
+	// Tính thời gian t
 	if (dx == 0)
 	{
 		tx_entry = -std::numeric_limits<float>::infinity();
@@ -85,30 +96,26 @@ void CCollision::SweptAABB(
 		ty_exit = dy_exit / dy;
 	}
 
-	// Thời điểm thực sự xảy ra va chạm là thời điểm lớn nhất giữa trục X và Y
-	// (Vật phải lọt hẳn vào vùng không gian của S trên cả 2 trục thì mới tính là chạm)
+	// Lọc kết quả thời gian hợp lệ
 	if ((tx_entry < 0.0f && ty_entry < 0.0f) || tx_entry > 1.0f || ty_entry > 1.0f) return;
 
 	t_entry = max(tx_entry, ty_entry);
 	t_exit = min(tx_exit, ty_exit);
 
-	// Nếu thời gian thoát ra khỏi vật thể S (t_exit) lại nhỏ hơn thời gian đi vào (t_entry)
-	// => Tức là đi lướt qua nhau ở ngoài không gian, không hề chạm
 	if (t_entry > t_exit) return;
 
-	// Ghi nhận kết quả
+	// Ghi nhận va chạm hợp lệ
 	t = t_entry;
 
-	// Dựa vào thời gian entry của trục nào lớn hơn để suy ra nó đụng tường ngang hay dọc
 	if (tx_entry > ty_entry)
 	{
 		ny = 0;
-		dx > 0 ? nx = -1 : nx = 1; // Nếu dx > 0 (đi sang phải) thì dội ngược lại sang trái (nx = -1)
+		dx > 0 ? nx = -1 : nx = 1;
 	}
 	else
 	{
 		nx = 0;
-		dy > 0 ? ny = -1 : ny = 1; // Nếu rơi xuống (dy > 0) thì dội lên trên (ny = -1)
+		dy > 0 ? ny = -1 : ny = 1;
 	}
 }
 
@@ -117,10 +124,10 @@ void CCollision::SweptAABB(
 // ==========================================================
 CCollisionEvent* CCollision::SweptAABB(LPGAMEOBJECT objSrc, DWORD dt, LPGAMEOBJECT objDest)
 {
-	float sl, st, sr, sb;		// static object bbox
-	float ml, mt, mr, mb;		// moving object bbox
-	float t;    // t là số thực (thời gian)
-	int nx, ny; // nx, ny phải là số nguyên (hướng va chạm)
+	float sl, st, sr, sb;
+	float ml, mt, mr, mb;
+	float t;
+	int nx, ny;
 
 	float mvx, mvy;
 	float svx, svy;
@@ -128,9 +135,6 @@ CCollisionEvent* CCollision::SweptAABB(LPGAMEOBJECT objSrc, DWORD dt, LPGAMEOBJE
 	objSrc->GetSpeed(mvx, mvy);
 	objDest->GetSpeed(svx, svy);
 
-	// Tính vận tốc TƯƠNG ĐỐI của vật M so với vật S
-	// Lý do: Thuật toán Swept AABB lõi chỉ hoạt động khi vật S đứng yên.
-	// Bằng cách lấy vận tốc M trừ vận tốc S, ta biến mọi bài toán S chuyển động thành S đứng yên.
 	float dx = (mvx - svx) * dt;
 	float dy = (mvy - svy) * dt;
 
@@ -156,7 +160,6 @@ void CCollision::Scan(LPGAMEOBJECT objSrc, DWORD dt, vector<LPGAMEOBJECT>* objDe
 	{
 		LPGAMEOBJECT objDest = objDests->at(i);
 
-		// Không tự xét va chạm với chính mình
 		if (objDest == objSrc) continue;
 
 		CCollisionEvent* e = SweptAABB(objSrc, dt, objDest);
@@ -164,10 +167,9 @@ void CCollision::Scan(LPGAMEOBJECT objSrc, DWORD dt, vector<LPGAMEOBJECT>* objDe
 		if (e->WasCollided() == 1)
 			coEvents.push_back(e);
 		else
-			delete e; // Nếu t = -1 (không chạm) thì hủy ngay để tiết kiệm RAM
+			delete e;
 	}
 
-	// Sắp xếp các Event từ t nhỏ nhất đến lớn nhất (Chạm sớm thì đứng đầu mảng)
 	std::sort(coEvents.begin(), coEvents.end(), CCollisionEvent::compare);
 }
 
@@ -181,13 +183,11 @@ void CCollision::Filter(LPGAMEOBJECT objSrc, vector<LPCOLLISIONEVENT>& coEvents,
 	int min_ix = -1;
 	int min_iy = -1;
 
-	// Cùng 1 frame có thể đụng 5 vật. Ta chỉ cần tìm 1 vật cản trên trục X sớm nhất và 1 vật cản trên trục Y sớm nhất.
 	for (UINT i = 0; i < coEvents.size(); i++)
 	{
 		CCollisionEvent* c = coEvents[i];
 		if (c->isDeleted) continue;
 
-		// Bỏ qua object không block (VD: Nấm ăn vào thì biến mất, không cản đường xuyên qua)
 		if (c->obj->IsBlocking() == 0 && filterBlock == 1) continue;
 
 		if (c->t < min_tx && c->nx != 0 && filterX == 1)
@@ -201,7 +201,6 @@ void CCollision::Filter(LPGAMEOBJECT objSrc, vector<LPCOLLISIONEVENT>& coEvents,
 		}
 	}
 
-	// Trả về kết quả vào 2 con trỏ colX và colY
 	if (min_ix >= 0) colX = coEvents[min_ix];
 	if (min_iy >= 0) colY = coEvents[min_iy];
 }
