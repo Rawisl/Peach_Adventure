@@ -188,6 +188,7 @@
   <ItemGroup>
     <None Include="Resources\Cursor\cursor.cur" />
     <None Include="Resources\Cursor\select.cur" />
+    <None Include="Resources\Peach\peach_data.json" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\GameEngine\GameEngine.vcxproj">

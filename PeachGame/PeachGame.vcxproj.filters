@@ -101,5 +101,6 @@
     <None Include="Resources\Cursor\select.cur">
       <Filter>Resource Files</Filter>
     </None>
+    <None Include="Resources\Peach\peach_data.json" />
   </ItemGroup>
 </Project>

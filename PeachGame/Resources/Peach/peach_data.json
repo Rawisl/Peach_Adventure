@@ -1,0 +1,119 @@
+{
+  "textures": [
+    {
+      "id": "tex_peach",
+      "path": "Resources\\Peach\\Princess_Peach.png"
+    }
+  ],
+  "sprites": [
+    {
+      "id": "spr_peach_idle",
+      "l": 10,
+      "t": 13,
+      "r": 23,
+      "b": 31,
+      "textureId": "tex_peach"
+    },
+    {
+      "id": "spr_peach_walk_1",
+      "l": 102,
+      "t": 13,
+      "r": 114,
+      "b": 31,
+      "textureId": "tex_peach"
+    },
+    {
+      "id": "spr_peach_walk_2",
+      "l": 118,
+      "t": 13,
+      "r": 131,
+      "b": 31,
+      "textureId": "tex_peach"
+    },
+    {
+      "id": "spr_peach_skid",
+      "l": 138,
+      "t": 13,
+      "r": 151,
+      "b": 31,
+      "textureId": "tex_peach"
+    },
+    {
+      "id": "spr_peach_jump",
+      "l": 66,
+      "t": 13,
+      "r": 79,
+      "b": 31,
+      "textureId": "tex_peach"
+    },
+    {
+      "id": "spr_peach_fall",
+      "l": 82,
+      "t": 13,
+      "r": 95,
+      "b": 31,
+      "textureId": "tex_peach"
+    },
+    {
+      "id": "spr_peach_die",
+      "l": 639,
+      "t": 35,
+      "r": 653,
+      "b": 53,
+      "textureId": "tex_peach"
+    }
+  ],
+  "animations": [
+    {
+      "id": "ani_peach_idle",
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": "spr_peach_idle" }
+      ]
+    },
+    {
+      "id": "ani_peach_walking",
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": "spr_peach_walk_1" },
+        { "spriteId": "spr_peach_walk_2" }
+      ]
+    },
+    {
+      "id": "ani_peach_running",
+      "defaultTime": 50,
+      "frames": [
+        { "spriteId": "spr_peach_walk_1" },
+        { "spriteId": "spr_peach_walk_2" }
+      ]
+    },
+    {
+      "id": "ani_peach_skid",
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": "spr_peach_skid" }
+      ]
+    },
+    {
+      "id": "ani_peach_jump",
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": "spr_peach_jump" }
+      ]
+    },
+    {
+      "id": "ani_peach_fall",
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": "spr_peach_fall" }
+      ]
+    },
+    {
+      "id": "ani_peach_die",
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": "spr_peach_die" }
+      ]
+    }
+  ]
+}

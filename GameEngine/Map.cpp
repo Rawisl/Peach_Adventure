@@ -42,7 +42,9 @@ void CMap::LoadMap(const std::string& filePath, int texBaseId)
 
 				// Map ID gạch trên LDtk sang ID Sprite của GameEngine
 				int spriteId = texBaseId + t;
-				newLayer->AddTile(spriteId, px, py, flipFlag);
+
+				// Ép kiểu sang chuỗi để đồng bộ với cấu trúc Layer mới
+				newLayer->AddTile(std::to_string(spriteId), px, py, flipFlag);
 			}
 			layers.push_back(newLayer);
 		}

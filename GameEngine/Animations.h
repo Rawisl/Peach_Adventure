@@ -2,16 +2,18 @@
 
 #include "Animation.h"
 #include "GameSprite.h"
+#include <string>
+#include <unordered_map>
 
 class CAnimations
 {
 	static CAnimations* __instance;
 
-	std::unordered_map<int, LPANIMATION> animations;
+	std::unordered_map<std::string, LPANIMATION> animations;
 
 public:
-	void Add(int id, LPANIMATION ani);
-	LPANIMATION Get(int id);
+	void Add(std::string id, LPANIMATION ani);
+	LPANIMATION Get(std::string id);
 	void Clear();
 	static CAnimations* GetInstance();
 };

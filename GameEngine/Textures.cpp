@@ -1,4 +1,4 @@
-﻿#include"pch.h"
+﻿#include "pch.h"
 #include "Textures.h"
 
 #include <Windows.h>
@@ -12,18 +12,17 @@ CTextures::CTextures()
 
 }
 
-
 CTextures* CTextures::GetInstance()
 {
 	if (__instance == NULL) __instance = new CTextures();
 	return __instance;
 }
 
-void CTextures::Add(int id, LPCWSTR filePath, int ResourceID)
+void CTextures::Add(std::string id, LPCWSTR filePath, int ResourceID)
 {
 	if (textures.find(id) != textures.end())
 	{
-		DebugOut(L"[ERROR] Id number %d in CTextures was used, please change id!\n", id);
+		DebugOut(L"[ERROR] Id in CTextures was used, please change id!\n");
 		return;
 	}
 	else
@@ -36,11 +35,11 @@ void CTextures::Add(int id, LPCWSTR filePath, int ResourceID)
 		}
 	}
 }
-LPTEXTURE CTextures::Get(unsigned int i)
+LPTEXTURE CTextures::Get(std::string id)
 {
-	LPTEXTURE t = textures[i];
+	LPTEXTURE t = textures[id];
 	if (t == NULL)
-		DebugOut(L"[ERROR] Texture Id %d not found !\n", i);
+		DebugOut(L"[ERROR] Texture Id not found !\n");
 
 	return t;
 }
@@ -58,5 +57,3 @@ void CTextures::Clear()
 
 	textures.clear();
 }
-
-

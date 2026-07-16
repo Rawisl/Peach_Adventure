@@ -3,7 +3,7 @@
 #include "Camera.h"
 #include "Game.h"
 
-CGameSprite::CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
+CGameSprite::CGameSprite(std::string id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
 	this->id = id;
 	this->left = left;

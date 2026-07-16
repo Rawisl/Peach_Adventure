@@ -26,21 +26,21 @@
 
 #pragma region ANIMATION_ID
 
-#define ID_ANI_PEACH_IDLE 100
+#define ID_ANI_PEACH_IDLE "ani_peach_idle"
 
-#define ID_ANI_PEACH_WALKING 200
+#define ID_ANI_PEACH_WALKING "ani_peach_walking"
 
-#define ID_ANI_PEACH_RUNNING 300
+#define ID_ANI_PEACH_RUNNING "ani_peach_running"
 
-#define ID_ANI_PEACH_JUMP 400
+#define ID_ANI_PEACH_JUMP "ani_peach_jump"
 
-#define ID_ANI_PEACH_FALL 500
+#define ID_ANI_PEACH_FALL "ani_peach_fall"
 
-#define ID_ANI_PEACH_CROUCHING 600
+#define ID_ANI_PEACH_CROUCHING "ani_peach_crouching"
 
-#define ID_ANI_PEACH_SKID 700
+#define ID_ANI_PEACH_SKID "ani_peach_skid"
 
-#define ID_ANI_PEACH_DIE 800
+#define ID_ANI_PEACH_DIE "ani_peach_die"
 
 #pragma endregion
 
