@@ -10,6 +10,7 @@
 #include "resource.h"
 #include "PlaySceneKeyHandler.h"
 #include "Brick.h"
+#include "Goomba.h" // Thêm include Goomba
 #include <string>
 #include "AssetManager.h"
 
@@ -39,7 +40,9 @@ void CPlayScene::Load()
 	CSprites* sprites = CSprites::GetInstance();
 	CAnimations* animations = CAnimations::GetInstance();
 
+	// Load toàn bộ dữ liệu Peach và Goomba từ JSON
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Peach\\peach_data.json");
+	CAssetManager::GetInstance()->LoadAssets("Resources\\Enemy\\goomba_data.json");
 
 	// --- BẮT ĐẦU PHẦN LOAD MAP ---
 	textures->Add(ID_TEX_MAP, L"Resources\\TileSet\\super-tilesets.png", 0);
@@ -84,7 +87,8 @@ void CPlayScene::Load()
 		}
 		else if (cfg.id == "Goomba")
 		{
-			// objects.push_back(new CGoomba(cfg.x, cfg.y));
+			CGoomba* goomba = new CGoomba(cfg.x, cfg.y);
+			objects.push_back(goomba);
 		}
 	}
 	// --- KẾT THÚC PHẦN LOAD MAP ---
@@ -99,24 +103,30 @@ void CPlayScene::Load()
 
 void CPlayScene::Update(DWORD dt)
 {
+	//Duyệt qua TẤT CẢ object và truyền mảng objects vào cho chúng nó tự xét va chạm
 	for (size_t i = 0; i < objects.size(); i++)
 	{
 		objects[i]->Update(dt, &objects);
 	}
 
+	// --- THUẬT TOÁN CAMERA PUSH BOX ---
 	CCamera* cam = CCamera::GetInstance();
 	float cx = cam->GetCamX();
 	float cy = cam->GetCamY();
 
+	// 1. Lấy chiều rộng màn hình THẬT đã render (tránh dùng hardcode 800)
 	int screenWidth = CGame::GetInstance()->GetBackBufferWidth();
 
+	// 2. Xác định điểm chốt (Push Line) - nằm ngay giữa màn hình
 	float push_line = cx + (screenWidth / 2.0f);
 
+	// 3. Logic đẩy (Chỉ đẩy tới, giống Mario Bros gốc)
 	if (peach->GetX() > push_line)
 	{
 		cx = peach->GetX() - (screenWidth / 2.0f);
 	}
 
+	// 4. Khóa trục Y (chỉ bám theo khi cần thiết, tạm thời set 0)
 	cy = 0.0f;
 
 	cam->SetCamPos(cx, cy);

@@ -1,0 +1,36 @@
+{
+  "textures": [
+    {
+      "id": "tex_goomba",
+      "path": "Resources\\Enemy\\custom_enemy_snes_style.png"
+    }
+  ],
+  "sprites": [
+    {
+      "id": "spr_goomba_walk_1",
+      "l": 70,
+      "t": 26,
+      "r": 86,
+      "b": 42,
+      "textureId": "tex_goomba"
+    },
+    {
+      "id": "spr_goomba_walk_2",
+      "l": 89,
+      "t": 26,
+      "r": 105,
+      "b": 42,
+      "textureId": "tex_goomba"
+    }
+  ],
+  "animations": [
+    {
+      "id": "ani_goomba_walk",
+      "defaultTime": 150,
+      "frames": [
+        { "spriteId": "spr_goomba_walk_1" },
+        { "spriteId": "spr_goomba_walk_2" }
+      ]
+    }
+  ]
+}

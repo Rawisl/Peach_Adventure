@@ -160,6 +160,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Brick.cpp" />
+    <ClCompile Include="Goomba.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Mario.cpp" />
     <ClCompile Include="Peach.cpp" />
@@ -168,6 +169,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Brick.h" />
+    <ClInclude Include="Goomba.h" />
     <ClInclude Include="Mario.h" />
     <ClInclude Include="Peach.h" />
     <ClInclude Include="PlayScene.h" />
@@ -188,6 +190,7 @@
   <ItemGroup>
     <None Include="Resources\Cursor\cursor.cur" />
     <None Include="Resources\Cursor\select.cur" />
+    <None Include="Resources\Enemy\goomba_data.json" />
     <None Include="Resources\Peach\peach_data.json" />
   </ItemGroup>
   <ItemGroup>

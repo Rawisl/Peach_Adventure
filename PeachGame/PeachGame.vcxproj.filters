@@ -48,6 +48,9 @@
     <ClCompile Include="Brick.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Goomba.cpp">
+      <Filter>Source Files\Enemies</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Peach.h">
@@ -67,6 +70,9 @@
     </ClInclude>
     <ClInclude Include="Brick.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Goomba.h">
+      <Filter>Header Files\Enemies</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -102,5 +108,6 @@
       <Filter>Resource Files</Filter>
     </None>
     <None Include="Resources\Peach\peach_data.json" />
+    <None Include="Resources\Enemy\goomba_data.json" />
   </ItemGroup>
 </Project>
