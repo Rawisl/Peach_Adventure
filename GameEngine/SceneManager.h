@@ -2,13 +2,11 @@
 #include <unordered_map>
 #include "Scene.h"
 
-using namespace std;
-
 class CSceneManager
 {
 	static CSceneManager* __instance;
 
-	unordered_map<int, LPSCENE> scenes;
+	std::unordered_map<int, LPSCENE> scenes;
 	int current_scene;
 
 	// Cờ đánh dấu màn chơi cần chuyển đổi ở frame tiếp theo

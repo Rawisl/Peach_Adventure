@@ -12,14 +12,14 @@ CResourceManager* CResourceManager::GetInstance()
 	return __instance;
 }
 
-string CResourceManager::GetTextData(const string& filePath, int resourceId)
+std::string CResourceManager::GetTextData(const std::string& filePath, int resourceId)
 {
 #ifdef _DEBUG
 	// Luồng 1: Đọc từ ổ cứng khi đang code
-	ifstream f(filePath);
+	std::ifstream f(filePath);
 	if (f.is_open())
 	{
-		stringstream buffer;
+		std::stringstream buffer;
 		buffer << f.rdbuf();
 		return buffer.str();
 	}
@@ -40,7 +40,7 @@ string CResourceManager::GetTextData(const string& filePath, int resourceId)
 
 	if (data && size > 0)
 	{
-		return string(data, size);
+		return std::string(data, size);
 	}
 
 	return "";

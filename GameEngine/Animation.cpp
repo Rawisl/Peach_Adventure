@@ -1,6 +1,7 @@
 ﻿#include"pch.h"
 #include "Animation.h"
-void CAnimation::Add(int spriteId, DWORD time)
+
+void CAnimation::Add(std::string spriteId, DWORD time)
 {
 	int t = time;
 	if (time == 0) t = this->defaultTime;

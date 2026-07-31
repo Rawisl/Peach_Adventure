@@ -1,4 +1,4 @@
-﻿#include"pch.h"
+﻿#include "pch.h"
 #include "GameSprites.h"
 #include "Game.h"
 #include "debug.h"
@@ -11,13 +11,13 @@ CSprites* CSprites::GetInstance()
 	return __instance;
 }
 
-void CSprites::Add(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
+void CSprites::Add(std::string id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
 	LPSPRITE s = new CGameSprite(id, left, top, right, bottom, tex);
 	sprites[id] = s;
 }
 
-LPSPRITE CSprites::Get(int id)
+LPSPRITE CSprites::Get(std::string id)
 {
 	return sprites[id];
 }

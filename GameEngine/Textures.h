@@ -1,10 +1,10 @@
 #pragma once
 #include <unordered_map>
+#include <string>
 #include <d3dx10.h>
 
 #include "Texture.h"
 
-using namespace std;
 /*
 	Manage texture database
 */
@@ -13,13 +13,12 @@ class CTextures
 private:
 	static CTextures* __instance;
 
-	unordered_map<int, LPTEXTURE> textures;
+	std::unordered_map<std::string, LPTEXTURE> textures;
 public:
 	CTextures();
-	void Add(int id, LPCWSTR filePath, int ResourceID);
-	LPTEXTURE Get(unsigned int i);
+	void Add(std::string id, LPCWSTR filePath, int ResourceID);
+	LPTEXTURE Get(std::string id);
 	void Clear();
 
 	static CTextures* GetInstance();
 };
-

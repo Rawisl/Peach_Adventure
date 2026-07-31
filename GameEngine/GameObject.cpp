@@ -1,5 +1,4 @@
 #include"pch.h"
-#include <d3dx9.h>
 #include "GameObject.h"
 
 /*
@@ -13,4 +12,8 @@ CGameObject::CGameObject(float x, float y, float vx, float vy, int state, int nx
 	this->vy = vy;
 	this->state = state;
 	this->nx = nx;
+
+	this->dt = 0;
+	this->dx = 0.0f;
+	this->dy = 0.0f;
 }

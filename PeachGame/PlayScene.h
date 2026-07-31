@@ -7,7 +7,7 @@ class CPlayScene : public CScene
 protected:
 	CPeach* peach;
 	CMap* gameMap;
-
+	std::vector<LPGAMEOBJECT> objects;
 public:
 	CPlayScene(int id, LPCWSTR filePath);
 

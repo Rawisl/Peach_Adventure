@@ -2,8 +2,6 @@
 #include <string>
 #include <Windows.h>
 
-using namespace std;
-
 class CResourceManager
 {
 private:
@@ -14,5 +12,5 @@ public:
 	static CResourceManager* GetInstance();
 
 	// Hàm ??c d? li?u chu?i ph?c v? cho JSON
-	string GetTextData(const string& filePath, int resourceId);
+	std::string GetTextData(const std::string& filePath, int resourceId);
 };

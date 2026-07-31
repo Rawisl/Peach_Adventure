@@ -3,7 +3,7 @@
 #include "Camera.h"
 #include "Game.h"
 
-CGameSprite::CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
+CGameSprite::CGameSprite(std::string id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
 	this->id = id;
 	this->left = left;
@@ -35,6 +35,7 @@ void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)
 	CGame* g = CGame::GetInstance();
 	D3DX10_SPRITE spriteToDraw = this->sprite;
 
+	// Xử lý lật ảnh qua tọa độ UV (Chuẩn kiến trúc D3D10 cho 2D Sprite, không dính lỗi Culling)
 	if (flipFlag == 1 || flipFlag == 3)
 	{
 		spriteToDraw.TexCoord.x = this->sprite.TexCoord.x + this->sprite.TexSize.x;
@@ -47,27 +48,30 @@ void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)
 		spriteToDraw.TexSize.y = -this->sprite.TexSize.y;
 	}
 
+	// Tính toán điểm neo tâm
 	float pivotX = this->spriteWidth / 2.0f;
 	float pivotY = this->spriteHeight / 2.0f;
 
+	// Chuyển đổi tọa độ World sang Screen
 	float screen_x = x - cx;
 	float screen_y = y - cy;
-
 	float rawLeft = screen_x - pivotX;
 	float rawTop = (g->GetBackBufferHeight() - screen_y) - pivotY;
 
+	// Ép kiểu nguyên để chống vỡ hình (Pixel Snapping)
 	float snapLeft = floor(rawLeft);
 	float snapTop = floor(rawTop);
-
 	float newCenterX = snapLeft + pivotX;
 	float newCenterY = snapTop + pivotY;
 
+	// Dịch chuyển ma trận tới vị trí cần vẽ
 	D3DXMATRIX matTranslation;
 	D3DXMatrixTranslation(&matTranslation, newCenterX, newCenterY, 0.1f);
 
 	D3DXMATRIX matScaling;
 	D3DXMatrixScaling(&matScaling, (float)this->spriteWidth, (float)this->spriteHeight, 1.0f);
 
+	// Áp dụng ma trận biến đổi
 	spriteToDraw.matWorld = (matScaling * matTranslation);
 
 	g->GetSpriteHandler()->DrawSpritesImmediate(&spriteToDraw, 1, 0, 0);

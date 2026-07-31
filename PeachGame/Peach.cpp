@@ -1,39 +1,108 @@
 ﻿#include "Peach.h"
 #include "Animation.h"
 #include "Animations.h"
-void CPeach::Update(DWORD dt)
+#include "Collision.h"
+
+void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
-	x += vx * dt;
-	y += vy * dt;
+	isOnGround = false;
 
-	// simple fall down
+	this->dt = dt;
+
 	vy += PEACH_GRAVITY * dt;
-
 	vx += ax * dt;
 
-	if (abs(vx) > abs(maxVx)) vx = maxVx;
+	float limit = abs(maxVx);
+	if (vx > limit) vx = limit;
+	if (vx < -limit) vx = -limit;
 
-	DebugOutTitle(L"vx = %0.5f", this->vx);
+	dx = vx * dt;
+	dy = vy * dt;
 
+	vector<LPCOLLISIONEVENT> coEvents;
+	coEvents.clear();
 
-	// BAD & sinful platform collision handling, see next sample for correct collision handling
-	if (y > GROUND_Y)
+	if (coObjects != NULL)
 	{
-		vy = 0; y = GROUND_Y;
+		CCollision::GetInstance()->Scan(this, dt, coObjects, coEvents);
 	}
 
-	// simple screen edge collision!!!
-	//if (vx > 0 && x > 290) x = 290;
-	//if (vx < 0 && x < 0) x = 0;
+	if (coEvents.size() == 0)
+	{
+		x += dx;
+		y += dy;
+	}
+	else
+	{
+		LPCOLLISIONEVENT colX = NULL;
+		LPCOLLISIONEVENT colY = NULL;
+
+		CCollision::GetInstance()->Filter(this, coEvents, colX, colY, 1, 1, 1);
+
+		if (colX != NULL)
+		{
+			x += colX->t * dx + colX->nx * 0.4f;
+			vx = 0;
+		}
+		else
+		{
+			x += dx;
+		}
+
+		if (colY != NULL)
+		{
+			y += colY->t * dy + colY->ny * 0.4f;
+			vy = 0;
+
+			if (colY->ny < 0)
+			{
+				isOnGround = true;
+
+				if (state == PEACH_STATE_FALL || state == PEACH_STATE_JUMP)
+				{
+					SetState(PEACH_STATE_IDLE);
+				}
+			}
+		}
+		else
+		{
+			y += dy;
+		}
+	}
+
+	CCollision::GetInstance()->ClearDeleted(coEvents);
+}
+
+void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom)
+{
+	left = x;
+	top = y;
+
+	if (this->state == PEACH_STATE_CROUCH)
+	{
+		right = x + PEACH_WIDTH;
+		bottom = y + (PEACH_HEIGHT - PEACH_SIT_HEIGHT_ADJUST);
+	}
+	else if (level == PEACH_LEVEL_BIG)
+	{
+		right = x + BIG_PEACH_WIDTH;
+		bottom = y + BIG_PEACH_HEIGHT;
+	}
+	else
+	{
+		right = x + PEACH_WIDTH;
+		bottom = y + PEACH_HEIGHT;
+	}
 }
 
 void CPeach::Render(CCamera* cam)
 {
 	CAnimations* animations = CAnimations::GetInstance();
-	int aniId = -1;
 
-	// PEACH is still on air check, this will not work when PEACH is just stand up
-	if (y < GROUND_Y)
+	// Khởi tạo aniId dưới dạng chuỗi rỗng
+	std::string aniId = "";
+
+	if (!isOnGround)
 	{
 		if (vy < 0)
 			aniId = ID_ANI_PEACH_JUMP;
@@ -46,41 +115,33 @@ void CPeach::Render(CCamera* cam)
 		{
 			aniId = ID_ANI_PEACH_CROUCHING;
 		}
+		else if (vx != 0 && nx * vx < 0)
+		{
+			aniId = ID_ANI_PEACH_SKID;
+		}
 		else
 		{
-			//check ngồi
-			if (vx == 0)
+			switch (this->state)
 			{
+			case PEACH_STATE_RUNNING_RIGHT:
+			case PEACH_STATE_RUNNING_LEFT:
+				aniId = ID_ANI_PEACH_RUNNING;
+				break;
+			case PEACH_STATE_WALKING_RIGHT:
+			case PEACH_STATE_WALKING_LEFT:
+				aniId = ID_ANI_PEACH_WALKING;
+				break;
+			case PEACH_STATE_IDLE:
+			default:
 				aniId = ID_ANI_PEACH_IDLE;
-			}
-			// Check đứng yên
-			else if (vx == 0)
-			{
-				aniId = ID_ANI_PEACH_IDLE;
-			}
-			//check di chuyển (vx != 0)
-			else
-			{
-				if (nx * vx < 0) //nếu hướng mặt ngược với hướng đi
-				{
-					aniId = ID_ANI_PEACH_SKID;
-				}
-				else
-				{
-					// Check CHẠY vs ĐI BỘ
-					// Dựa vào State là chuẩn nhất (vì state do ông set lúc bấm phím)
-					if (state == PEACH_STATE_RUNNING_RIGHT || state == PEACH_STATE_RUNNING_LEFT)
-						aniId = ID_ANI_PEACH_RUNNING;
-					else
-						aniId = ID_ANI_PEACH_WALKING;
-				}
+				break;
 			}
 		}
 	}
 
-	if (aniId == -1) aniId = ID_ANI_PEACH_IDLE;
+	// Gán giá trị mặc định nếu chuỗi vẫn rỗng
+	if (aniId == "") aniId = ID_ANI_PEACH_IDLE;
 
-	// Xử lý lệch tọa độ khi ngồi
 	float d = 0;
 	if (this->state == PEACH_STATE_IDLE) d = PEACH_SIT_HEIGHT_ADJUST;
 
@@ -89,7 +150,6 @@ void CPeach::Render(CCamera* cam)
 
 void CPeach::SetState(int state)
 {
-
 	switch (state)
 	{
 	case PEACH_STATE_RUNNING_RIGHT:
@@ -113,19 +173,19 @@ void CPeach::SetState(int state)
 		nx = -1;
 		break;
 	case PEACH_STATE_JUMP:
-		if (y == GROUND_Y) //sau khi có collision thì thay vào đây biến check OnGround
+		if (isOnGround)
 		{
-			if (abs(this->vx) > PEACH_WALKING_SPEED)
-				vy = -PEACH_JUMP_RUN_SPEED_Y; // Nhảy cao (đà chạy)
+			if (abs(this->vx) > PEACH_WALKING_SPEED + 0.01f)
+				vy = -PEACH_JUMP_RUN_SPEED_Y;
 			else
-				vy = -PEACH_JUMP_SPEED_Y;     // Nhảy thường
+				vy = -PEACH_JUMP_SPEED_Y;
 		}
 		break;
 
 	case PEACH_STATE_JUMP_RELEASE:
 		if (vy < 0)
 		{
-			vy += PEACH_JUMP_SPEED_Y / 2;
+			vy = vy / 2;
 		}
 		break;
 
@@ -136,23 +196,20 @@ void CPeach::SetState(int state)
 		{
 			state = PEACH_STATE_IDLE;
 		}
-		else
-		{
-			//y += PEACH_SIT_HEIGHT_ADJUST;
-		}
 		break;
 
 	case PEACH_STATE_CROUCH_RELEASE:
-		//check va chạm trần nhà sau
 		state = PEACH_STATE_IDLE;
-		//y -= PEACH_SIT_HEIGHT_ADJUST;
 		break;
 
 	case PEACH_STATE_IDLE:
 		ax = 0.0f;
-		vx = 0.0f;
+		if (isOnGround)
+		{
+			vx = 0.0f;
+		}
 		break;
 	}
-	CGameObject::SetState(state);
 
+	CGameObject::SetState(state);
 }

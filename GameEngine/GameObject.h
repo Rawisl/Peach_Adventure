@@ -1,8 +1,12 @@
 ﻿#pragma once
-
 #include <Windows.h>
 #include <d3dx10.h>
 #include "Camera.h"
+#include <vector>
+
+class CGameObject;
+typedef CGameObject* LPGAMEOBJECT;
+
 class CGameObject
 {
 protected:
@@ -11,6 +15,10 @@ protected:
 
 	float vx;
 	float vy;
+
+	int dt;
+	float dx;
+	float dy;
 
 	int state;
 
@@ -29,16 +37,26 @@ public:
 	int GetState() { return state; }
 	float GetX() { return x; }
 	float GetY() { return y; }
+	float GetDx() { return dx; }
+	float GetDy() { return dy; }
 
+	void GetSpeed(float& vx, float& vy) { vx = this->vx; vy = this->vy; }
+
+	// Mặc định mọi vật (gạch, đất) đều cứng, cản chuyển động.
+	// Sau này con Nấm hay Tiền xu sẽ override hàm này và trả về 0 (cho phép đi xuyên)
+	virtual int IsBlocking() { return 1; }
+
+	// Khai báo khung va chạm AABB
+	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom) = 0;
 
 	// Hàm vẽ cho World Space có trừ đi tọa độ camera
 	virtual void Render(CCamera* cam = CCamera::GetInstance()) = 0;
 
 	// Hàm vẽ cho Screen Space không dùng camera
-	virtual void RenderUI() {}
 
-	virtual void Update(DWORD dt) = 0;
+	virtual void RenderUI() {}
+	// Bổ sung danh sách các object khác để chuẩn bị cho xét va chạm
+	virtual void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects = NULL) = 0;
 
 	virtual ~CGameObject() {}
 };
-typedef CGameObject* LPGAMEOBJECT;

@@ -7,9 +7,9 @@
 
 using json = nlohmann::json;
 
-void CMap::LoadMap(const string& filePath, int texBaseId)
+void CMap::LoadMap(const std::string& filePath, int texBaseId)
 {
-	string jsonData = CResourceManager::GetInstance()->GetTextData(filePath, 0);
+	std::string jsonData = CResourceManager::GetInstance()->GetTextData(filePath, 0);
 	if (jsonData == "")
 	{
 		DebugOut(L"[ERROR] Failed to load map data\n");
@@ -25,13 +25,13 @@ void CMap::LoadMap(const string& filePath, int texBaseId)
 	for (auto it = layerInstances.rbegin(); it != layerInstances.rend(); ++it)
 	{
 		auto& layer = *it;
-		string type = layer["__type"];
+		std::string type = layer["__type"];
 
 		// --- LUỒNG 1: XỬ LÝ ẢNH HIỂN THỊ ---
 		if (type == "Tiles" || type == "AutoLayer")
 		{
 			LPLAYER newLayer = new CLayer();
-			string tileArrayName = (type == "Tiles") ? "gridTiles" : "autoLayerTiles";
+			std::string tileArrayName = (type == "Tiles") ? "gridTiles" : "autoLayerTiles";
 
 			for (auto& tile : layer[tileArrayName])
 			{
@@ -42,7 +42,9 @@ void CMap::LoadMap(const string& filePath, int texBaseId)
 
 				// Map ID gạch trên LDtk sang ID Sprite của GameEngine
 				int spriteId = texBaseId + t;
-				newLayer->AddTile(spriteId, px, py, flipFlag);
+
+				// Ép kiểu sang chuỗi để đồng bộ với cấu trúc Layer mới
+				newLayer->AddTile(std::to_string(spriteId), px, py, flipFlag);
 			}
 			layers.push_back(newLayer);
 		}
