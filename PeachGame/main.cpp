@@ -8,7 +8,7 @@
 #include "Debug.h"
 #include "resource.h"
 #include "SceneManager.h"
-#include "PlayScene.h"
+#include "World1_1.h"
 
 #define APP_CLASS L"PeachGameWindow"
 #define WINDOW_TITLE L"Peach's Adventure"
@@ -72,7 +72,7 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 
 	// 5. Khởi tạo Window với các biến vừa tính toán
 	HWND hWnd = CreateWindow(
-		L"PeachGameWindow", // Tên class (tùy ông định nghĩa)
+		L"PeachGameWindow", // Tên class
 		L"Peach's Adventure", // Tiêu đề cửa sổ
 		WS_OVERLAPPEDWINDOW, // Style cửa sổ
 		windowX, windowY,    // Tọa độ spawn
@@ -152,7 +152,7 @@ int WINAPI WinMain(
 	// Khởi tạo SceneManager và nạp màn chơi đầu tiên
 	CSceneManager* sceneManager = CSceneManager::GetInstance();
 
-	sceneManager->AddScene(1, new CPlayScene(1, L"Resources\\Map\\Level_0.json"));
+	sceneManager->AddScene(1, new CWorld1_1(1, L"Resources\\Map\\Level_0.json"));
 	// Khi gọi hàm này, CPlaySceneKeyHandler sẽ được nạp vào thay thế chỗ NULL ở trên
 	sceneManager->SwitchScene(1);
 

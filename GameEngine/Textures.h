@@ -6,13 +6,13 @@
 #include "Texture.h"
 
 /*
-	Manage texture database
+	Manages texture database. Singleton pattern ensures a single instance and global access across the project.
 */
 class CTextures
 {
 private:
 	static CTextures* __instance;
-
+	//unordered_map sp cache loaded GPU textures by semantic string IDs to prevent redundant file I/O and VRAM allocations
 	std::unordered_map<std::string, LPTEXTURE> textures;
 public:
 	CTextures();

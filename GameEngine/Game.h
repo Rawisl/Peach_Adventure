@@ -26,6 +26,8 @@ class CGame
 	ID3D10RenderTargetView* pRenderTargetView = NULL;
 	ID3D10BlendState* pBlendStateAlpha = NULL;			// To store alpha blending state
 
+	ID3D10SamplerState* pPointSamplerState = NULL;
+
 	ID3DX10Sprite* spriteObject = NULL;				// Sprite handling object 
 
 
@@ -61,7 +63,6 @@ public:
 
 	LPTEXTURE LoadTexture(LPCWSTR filePath, int ResourceID);
 
-	// Thêm hàm này vào phần public của CGame
 	void SetKeyHandler(LPKEYEVENTHANDLER handler) { this->keyHandler = handler; }
 
 	ID3D10Device* GetDirect3DDevice() { return this->pD3DDevice; }
@@ -69,6 +70,7 @@ public:
 	ID3D10RenderTargetView* GetRenderTargetView() { return this->pRenderTargetView; }
 	ID3DX10Sprite* GetSpriteHandler() { return this->spriteObject; }
 	ID3D10BlendState* GetAlphaBlending() { return pBlendStateAlpha; };
+	ID3D10SamplerState* GetPointSamplerState() { return pPointSamplerState; } //getter for sampler
 
 	int GetBackBufferWidth() { return backBufferWidth; }
 	int GetBackBufferHeight() { return backBufferHeight; }

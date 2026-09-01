@@ -2,8 +2,9 @@
 #include "GameSprite.h"
 #include "Camera.h"
 #include "Game.h"
+#include <cmath> 
 
-CGameSprite::CGameSprite(std::string id, int left, int top, int right, int bottom, LPTEXTURE tex)
+CGameSprite::CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
 	this->id = id;
 	this->left = left;
@@ -30,12 +31,14 @@ CGameSprite::CGameSprite(std::string id, int left, int top, int right, int botto
 	sprite.TextureIndex = 0;
 }
 
+//render world-space entities with camera transformation and subpixel snapping
+//fix the character's pixel bleeding issue when moving to decimal coordinates
 void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)
 {
 	CGame* g = CGame::GetInstance();
 	D3DX10_SPRITE spriteToDraw = this->sprite;
 
-	// Xử lý lật ảnh qua tọa độ UV (Chuẩn kiến trúc D3D10 cho 2D Sprite, không dính lỗi Culling)
+	//flips the sprite horizontally or vertically by offsetting UV origin and negating UV scale
 	if (flipFlag == 1 || flipFlag == 3)
 	{
 		spriteToDraw.TexCoord.x = this->sprite.TexCoord.x + this->sprite.TexSize.x;
@@ -48,37 +51,81 @@ void CGameSprite::Draw(float x, float y, float cx, float cy, int flipFlag)
 		spriteToDraw.TexSize.y = -this->sprite.TexSize.y;
 	}
 
-	// Tính toán điểm neo tâm
+	//pivot to center
 	float pivotX = this->spriteWidth / 2.0f;
 	float pivotY = this->spriteHeight / 2.0f;
 
-	// Chuyển đổi tọa độ World sang Screen
-	float screen_x = x - cx;
-	float screen_y = y - cy;
-	float rawLeft = screen_x - pivotX;
-	float rawTop = (g->GetBackBufferHeight() - screen_y) - pivotY;
+	float worldX = x + pivotX;
+	float worldY = (g->GetBackBufferHeight() - y) - pivotY;
 
-	// Ép kiểu nguyên để chống vỡ hình (Pixel Snapping)
-	float snapLeft = floor(rawLeft);
-	float snapTop = floor(rawTop);
-	float newCenterX = snapLeft + pivotX;
-	float newCenterY = snapTop + pivotY;
-
-	// Dịch chuyển ma trận tới vị trí cần vẽ
 	D3DXMATRIX matTranslation;
-	D3DXMatrixTranslation(&matTranslation, newCenterX, newCenterY, 0.1f);
+	D3DXMatrixTranslation(&matTranslation, worldX, worldY, 0.1f);
 
 	D3DXMATRIX matScaling;
 	D3DXMatrixScaling(&matScaling, (float)this->spriteWidth, (float)this->spriteHeight, 1.0f);
 
-	// Áp dụng ma trận biến đổi
-	spriteToDraw.matWorld = (matScaling * matTranslation);
+	D3DXMATRIX matObject = matScaling * matTranslation;
 
-	g->GetSpriteHandler()->DrawSpritesImmediate(&spriteToDraw, 1, 0, 0);
+	CCamera* cam = CCamera::GetInstance();
+	D3DXMATRIX matCam = cam->GetTransformMatrix();
+
+	D3DXMATRIX finalMatrix = matObject * matCam;
+
+	//TOP-LEFT PIXEL SNAPPING
+	float screenHalfWidth = std::abs(finalMatrix._11) / 2.0f;
+	float screenHalfHeight = std::abs(finalMatrix._22) / 2.0f;
+
+	//the Y-axis of D3DXMatrixOrthoOffCenterLH points upward
+	float topLeftX = finalMatrix._41 - screenHalfWidth;
+	float topLeftY = finalMatrix._42 + screenHalfHeight;
+
+	//truncate decimals at the top-left corner
+	topLeftX = std::floor(topLeftX);
+	topLeftY = std::floor(topLeftY);
+
+	//return new center coords
+	finalMatrix._41 = topLeftX + screenHalfWidth;
+	finalMatrix._42 = topLeftY - screenHalfHeight;
+
+	spriteToDraw.matWorld = finalMatrix;
+
+	//MUST USE BUFFERED TO PRESERVE THE SCENE'S POINT SAMPLER
+	g->GetSpriteHandler()->DrawSpritesBuffered(&spriteToDraw, 1);
 }
 
 void CGameSprite::Draw(float x, float y, int flipFlag)
 {
-	// Tái sử dụng hàm Draw gốc với tọa độ camera nội bộ được ép về 0
-	this->Draw(x, y, 0.0f, 0.0f, flipFlag);
+	CGame* g = CGame::GetInstance();
+	D3DX10_SPRITE spriteToDraw = this->sprite;
+
+	if (flipFlag == 1 || flipFlag == 3)
+	{
+		spriteToDraw.TexCoord.x = this->sprite.TexCoord.x + this->sprite.TexSize.x;
+		spriteToDraw.TexSize.x = -this->sprite.TexSize.x;
+	}
+	if (flipFlag == 2 || flipFlag == 3)
+	{
+		spriteToDraw.TexCoord.y = this->sprite.TexCoord.y + this->sprite.TexSize.y;
+		spriteToDraw.TexSize.y = -this->sprite.TexSize.y;
+	}
+
+	float pivotX = this->spriteWidth / 2.0f;
+	float pivotY = this->spriteHeight / 2.0f;
+
+	// UI X,Y are already top-left by default, can floor them directly
+	float snappedX = std::floor(x);
+	float snappedY = std::floor(y);
+
+	float screenX = snappedX + pivotX;
+	float screenY = (g->GetBackBufferHeight() - snappedY) - pivotY;
+
+	D3DXMATRIX matTranslation;
+	D3DXMatrixTranslation(&matTranslation, screenX, screenY, 0.1f);
+
+	D3DXMATRIX matScaling;
+	D3DXMatrixScaling(&matScaling, (float)this->spriteWidth, (float)this->spriteHeight, 1.0f);
+
+	spriteToDraw.matWorld = matScaling * matTranslation;
+
+	g->GetSpriteHandler()->DrawSpritesBuffered(&spriteToDraw, 1);
 }

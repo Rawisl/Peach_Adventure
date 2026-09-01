@@ -7,7 +7,8 @@
   ],
   "sprites": [
     {
-      "id": "spr_peach_idle",
+      "name":  "Idle-Peach-Sprite",
+      "id": 1001,
       "l": 10,
       "t": 13,
       "r": 23,
@@ -15,7 +16,8 @@
       "textureId": "tex_peach"
     },
     {
-      "id": "spr_peach_walk_1",
+      "name": "Walking-Peach-1-Sprite",
+      "id": 2001,
       "l": 102,
       "t": 13,
       "r": 114,
@@ -23,7 +25,8 @@
       "textureId": "tex_peach"
     },
     {
-      "id": "spr_peach_walk_2",
+      "name": "Walking-Peach-2-Sprite",
+      "id": 2002,
       "l": 118,
       "t": 13,
       "r": 131,
@@ -31,7 +34,8 @@
       "textureId": "tex_peach"
     },
     {
-      "id": "spr_peach_skid",
+      "name": "Skid-Peach-Sprite",
+      "id": 7001,
       "l": 138,
       "t": 13,
       "r": 151,
@@ -39,7 +43,8 @@
       "textureId": "tex_peach"
     },
     {
-      "id": "spr_peach_jump",
+      "name": "Jump-Peach-Sprite",
+      "id": 4001,
       "l": 66,
       "t": 13,
       "r": 79,
@@ -47,7 +52,8 @@
       "textureId": "tex_peach"
     },
     {
-      "id": "spr_peach_fall",
+      "name": "Fall-Peach-Sprite",
+      "id": 5001,
       "l": 82,
       "t": 13,
       "r": 95,
@@ -55,7 +61,8 @@
       "textureId": "tex_peach"
     },
     {
-      "id": "spr_peach_die",
+      "name": "Die-Peach-Sprite",
+      "id": 8001,
       "l": 639,
       "t": 35,
       "r": 653,
@@ -65,54 +72,61 @@
   ],
   "animations": [
     {
-      "id": "ani_peach_idle",
+      "name": "Jump-Anim",
+      "id": 1000,
       "defaultTime": 100,
       "frames": [
-        { "spriteId": "spr_peach_idle" }
+        { "spriteId": 1001 }
       ]
     },
     {
-      "id": "ani_peach_walking",
+      "name": "Walking-Anim",
+      "id": 2000,
       "defaultTime": 100,
       "frames": [
-        { "spriteId": "spr_peach_walk_1" },
-        { "spriteId": "spr_peach_walk_2" }
+        { "spriteId": 2001 },
+        { "spriteId": 2002 }
       ]
     },
     {
-      "id": "ani_peach_running",
+      "name": "Running-Anim",
+      "id": 3000,
       "defaultTime": 50,
       "frames": [
-        { "spriteId": "spr_peach_walk_1" },
-        { "spriteId": "spr_peach_walk_2" }
+        { "spriteId": 2001 },
+        { "spriteId": 2002 }
       ]
     },
     {
-      "id": "ani_peach_skid",
+      "name": "Skid-Anim",
+      "id": 7000,
       "defaultTime": 100,
       "frames": [
-        { "spriteId": "spr_peach_skid" }
+        { "spriteId": 7001 }
       ]
     },
     {
-      "id": "ani_peach_jump",
+      "name": "Jump-Anim",
+      "id": 4000,
       "defaultTime": 100,
       "frames": [
-        { "spriteId": "spr_peach_jump" }
+        { "spriteId": 4001 }
       ]
     },
     {
-      "id": "ani_peach_fall",
+      "name": "Fall-Anim",
+      "id": 5000,
       "defaultTime": 100,
       "frames": [
-        { "spriteId": "spr_peach_fall" }
+        { "spriteId": 5001 }
       ]
     },
     {
-      "id": "ani_peach_die",
+      "name": "Die-Anim",
+      "id": 8000,
       "defaultTime": 100,
       "frames": [
-        { "spriteId": "spr_peach_die" }
+        { "spriteId": 8001 }
       ]
     }
   ]

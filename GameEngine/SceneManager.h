@@ -2,6 +2,7 @@
 #include <unordered_map>
 #include "Scene.h"
 
+//TODO: Might need to update this later, we need to fade in/out scene vro
 class CSceneManager
 {
 	static CSceneManager* __instance;
@@ -9,7 +10,7 @@ class CSceneManager
 	std::unordered_map<int, LPSCENE> scenes;
 	int current_scene;
 
-	// Cờ đánh dấu màn chơi cần chuyển đổi ở frame tiếp theo
+	//Queues the scene transition to execute at the start of the next frame to prevent access violation crashes during mid-update logic
 	int next_scene_id;
 
 public:
@@ -24,7 +25,7 @@ public:
 	void AddScene(int id, LPSCENE scene);
 	LPSCENE GetCurrentScene();
 
-	// Đưa lệnh chuyển cảnh vào hàng đợi
+	//flags the target scene for loading. Actual memory unloading/loading is deferred to the main loop to safely clear the active call stack
 	void SwitchScene(int id);
 
 	void Update(DWORD dt);

@@ -11,6 +11,6 @@ private:
 public:
 	static CResourceManager* GetInstance();
 
-	// Hàm ??c d? li?u chu?i ph?c v? cho JSON
+	//loads text data
 	std::string GetTextData(const std::string& filePath, int resourceId);
 };

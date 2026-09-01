@@ -30,7 +30,7 @@ void CAssetManager::LoadAssets(const std::string& filePath)
 
 	json data = json::parse(jsonData);
 
-	// 1. Nạp Textures
+	//load textures
 	if (data.contains("textures"))
 	{
 		for (auto& tex : data["textures"])
@@ -39,17 +39,17 @@ void CAssetManager::LoadAssets(const std::string& filePath)
 			std::string pathStr = tex["path"];
 			std::wstring path(pathStr.begin(), pathStr.end());
 
-			// Nạp file ảnh ngoại tuyến với ResourceID = 0
 			CTextures::GetInstance()->Add(id, path.c_str(), 0);
 		}
 	}
 
-	// 2. Nạp Sprites
+	//load sprites
+	//previously looked up IDs by string, but switched to int for faster lookups and easier management
 	if (data.contains("sprites"))
 	{
 		for (auto& spr : data["sprites"])
 		{
-			std::string id = spr["id"];
+			int id = spr["id"];
 			int l = spr["l"];
 			int t = spr["t"];
 			int r = spr["r"];
@@ -64,20 +64,19 @@ void CAssetManager::LoadAssets(const std::string& filePath)
 		}
 	}
 
-	// 3. Nạp Animations
+	//load anims
 	if (data.contains("animations"))
 	{
 		for (auto& aniData : data["animations"])
 		{
-			std::string id = aniData["id"];
+			int id = aniData["id"];
 			int defaultTime = aniData["defaultTime"];
 
 			LPANIMATION ani = new CAnimation(defaultTime);
 
 			for (auto& frame : aniData["frames"])
 			{
-				std::string spriteId = frame["spriteId"];
-				// Lấy thời gian riêng biệt nếu có định nghĩa, mặc định trả về 0 để dùng defaultTime
+				int spriteId = frame["spriteId"];
 				int time = frame.value("time", 0);
 				ani->Add(spriteId, time);
 			}

@@ -9,6 +9,6 @@ public:
 	CAssetManager();
 	static CAssetManager* GetInstance();
 
-	// Đọc và nạp tự động Texture, Sprite, Animation từ file JSON
+	//automatically read and load textures, sprites, and animations from a JSON file
 	void LoadAssets(const std::string& filePath);
 };

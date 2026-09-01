@@ -2,8 +2,8 @@
 #include "GameObject.h"
 #include "Game.h"
 
-#define PEACH_WIDTH 16.0f
-#define PEACH_HEIGHT 18.0f
+#define PEACH_WIDTH 13.0f
+#define PEACH_HEIGHT 15.6f
 
 #define BIG_PEACH_WIDTH 30.0f
 #define BIG_PEACH_HEIGHT 32.0f
@@ -26,27 +26,20 @@
 
 #pragma region ANIMATION_ID
 
-#define ID_ANI_PEACH_IDLE "ani_peach_idle"
-
-#define ID_ANI_PEACH_WALKING "ani_peach_walking"
-
-#define ID_ANI_PEACH_RUNNING "ani_peach_running"
-
-#define ID_ANI_PEACH_JUMP "ani_peach_jump"
-
-#define ID_ANI_PEACH_FALL "ani_peach_fall"
-
-#define ID_ANI_PEACH_CROUCHING "ani_peach_crouching"
-
-#define ID_ANI_PEACH_SKID "ani_peach_skid"
-
-#define ID_ANI_PEACH_DIE "ani_peach_die"
-
+#pragma region ANIMATION_ID
+#define ID_ANI_PEACH_IDLE 1000
+#define ID_ANI_PEACH_WALKING 2000
+#define ID_ANI_PEACH_RUNNING 3000
+#define ID_ANI_PEACH_JUMP 4000
+#define ID_ANI_PEACH_FALL 5000
+#define ID_ANI_PEACH_CROUCHING 6000
+#define ID_ANI_PEACH_SKID 7000
+#define ID_ANI_PEACH_DIE 8000
 #pragma endregion
 
 #define GROUND_Y 160.0f
 
-#define PEACH_SIT_HEIGHT_ADJUST 2.0f
+#define PEACH_SIT_HEIGHT_ADJUST 1.0f
 
 class CPeach : public CGameObject
 {
@@ -75,7 +68,7 @@ public:
 
 		PEACH_STATE_ATTACK = 600,
 
-		PEACH_STATE_DIE = 700, //chỉ khi nhỏ
+		PEACH_STATE_DIE = 700, //chỉ khi nhỏ mới chết nhé
 
 	};
 
@@ -87,6 +80,9 @@ public:
 		maxVx = 0.0f;
 		ax = 0.0f;
 	};
+
+	virtual int IsBlocking() { return 0; }
+
 	// Đổi signature của Update xử lý dựa trên state, VD: ngồi thì không được nhận phím di chuyển
 	void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects = NULL) override;
 

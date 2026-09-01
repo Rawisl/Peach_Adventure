@@ -20,12 +20,12 @@ private:
 	LPTEXTURE texture;
 	D3DX10_SPRITE sprite;
 public:
-	CGameSprite(std::string id, int left, int top, int right, int bottom, LPTEXTURE tex);
+	CGameSprite(int id, int left, int top, int right, int bottom, LPTEXTURE tex);
 
-	// Hàm vẽ cho World Space
+	//draw world space
 	void Draw(float x, float y, float cx, float cy, int flipFlag);
 
-	// Hàm vẽ cho Screen Space dành riêng cho UI
+	//draw ui
 	void Draw(float x, float y, int flipFlag = 0);
 };
 

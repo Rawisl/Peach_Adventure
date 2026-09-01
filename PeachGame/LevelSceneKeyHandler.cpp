@@ -1,30 +1,28 @@
-﻿#include "PlaySceneKeyHandler.h"
-#include "PlayScene.h" // PHẢI CÓ DÒNG NÀY
+#include "pch.h"
+#include "LevelSceneKeyHandler.h"
+#include "LevelScene.h"
 #include "Debug.h"
 #include "Game.h"
 #include "Peach.h"
 #include <dinput.h>
 
-void CPlaySceneKeyHandler::OnKeyDown(int KeyCode)
+void CLevelSceneKeyHandler::OnKeyDown(int KeyCode)
 {
 	CPeach* peach = scene->GetPlayer();
 	if (peach == NULL) return;
 
 	DebugOut(L"[INFO] KeyDown: %d\n", KeyCode);
 
-	// Safety Check: Lỡ chưa new Peach mà bấm phím là toang
-	if (peach == NULL) return;
-
 	switch (KeyCode)
 	{
 	case DIK_S:
 	case DIK_UPARROW:
-		peach->SetState(CPeach::PEACH_STATE_JUMP); // Gọi thẳng tên
+		peach->SetState(CPeach::PEACH_STATE_JUMP);
 		break;
 	}
 }
 
-void CPlaySceneKeyHandler::OnKeyUp(int KeyCode)
+void CLevelSceneKeyHandler::OnKeyUp(int KeyCode)
 {
 	CPeach* peach = scene->GetPlayer();
 	if (peach == NULL) return;
@@ -34,7 +32,6 @@ void CPlaySceneKeyHandler::OnKeyUp(int KeyCode)
 	case DIK_S:
 	case DIK_UPARROW:
 	{
-		// Chỉ cho phép kích hoạt JUMP_RELEASE nếu Peach đang trên không và bay lên
 		float vx, vy;
 		peach->GetSpeed(vx, vy);
 		if (vy < 0)
@@ -49,14 +46,13 @@ void CPlaySceneKeyHandler::OnKeyUp(int KeyCode)
 	}
 }
 
-void CPlaySceneKeyHandler::KeyState(BYTE* states)
+void CLevelSceneKeyHandler::KeyState(BYTE* states)
 {
 	CPeach* peach = scene->GetPlayer();
 	if (peach == NULL) return;
 
 	CGame* game = CGame::GetInstance();
 
-	// Logic giữ phím chạy
 	bool isHoldingRun = game->IsKeyDown(DIK_A);
 
 	if (game->IsKeyDown(DIK_DOWN))
