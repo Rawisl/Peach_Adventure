@@ -16,4 +16,8 @@ CGameObject::CGameObject(float x, float y, float vx, float vy, int state, int nx
 	this->dt = 0;
 	this->dx = 0.0f;
 	this->dy = 0.0f;
+
+	this->isDeleted = false;
+	this->isStatic = false;
+	this->isActivated = false;
 }

@@ -1,12 +1,13 @@
-﻿#include "Peach.h"
+﻿#include "pch.h"
+#include "Peach.h"
 #include "Animation.h"
 #include "Animations.h"
 #include "Collision.h"
+#include "PhysicsController.h"
+#include "Debug.h"
 
 void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
-	isOnGround = false;
-
 	this->dt = dt;
 
 	vy += PEACH_GRAVITY * dt;
@@ -16,61 +17,22 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	if (vx > limit) vx = limit;
 	if (vx < -limit) vx = -limit;
 
-	dx = vx * dt;
-	dy = vy * dt;
+	int col_nx = 0, col_ny = 0;
 
-	vector<LPCOLLISIONEVENT> coEvents;
-	coEvents.clear();
+	// KCC tiếp quản hoàn toàn việc di chuyển, trả về thông tin va chạm
+	CPhysicsController::MoveAndSlide(this, dt, coObjects, isOnGround, col_nx, col_ny);
 
-	if (coObjects != NULL)
+	// Xử lý Gameplay Logic dựa trên kết quả của KCC
+	if (isOnGround)
 	{
-		CCollision::GetInstance()->Scan(this, dt, coObjects, coEvents);
+		if (state == PEACH_STATE_FALL || state == PEACH_STATE_JUMP)
+			SetState(PEACH_STATE_IDLE);
+
 	}
 
-	if (coEvents.size() == 0)
-	{
-		x += dx;
-		y += dy;
-	}
-	else
-	{
-		LPCOLLISIONEVENT colX = NULL;
-		LPCOLLISIONEVENT colY = NULL;
-
-		CCollision::GetInstance()->Filter(this, coEvents, colX, colY, 1, 1, 1);
-
-		if (colX != NULL)
-		{
-			x += colX->t * dx + colX->nx * 0.4f;
-			vx = 0;
-		}
-		else
-		{
-			x += dx;
-		}
-
-		if (colY != NULL)
-		{
-			y += colY->t * dy + colY->ny * 0.4f;
-			vy = 0;
-
-			if (colY->ny < 0)
-			{
-				isOnGround = true;
-
-				if (state == PEACH_STATE_FALL || state == PEACH_STATE_JUMP)
-				{
-					SetState(PEACH_STATE_IDLE);
-				}
-			}
-		}
-		else
-		{
-			y += dy;
-		}
-	}
-
-	CCollision::GetInstance()->ClearDeleted(coEvents);
+	// Cập nhật lại dx, dy nội bộ phòng hờ các lớp UI cần dùng
+	this->dx = this->vx * dt;
+	this->dy = this->vy * dt;
 }
 
 void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom)
@@ -99,8 +61,7 @@ void CPeach::Render(CCamera* cam)
 {
 	CAnimations* animations = CAnimations::GetInstance();
 
-	// Khởi tạo aniId dưới dạng chuỗi rỗng
-	std::string aniId = "";
+	int aniId = 0;
 
 	if (!isOnGround)
 	{
@@ -139,13 +100,12 @@ void CPeach::Render(CCamera* cam)
 		}
 	}
 
-	// Gán giá trị mặc định nếu chuỗi vẫn rỗng
-	if (aniId == "") aniId = ID_ANI_PEACH_IDLE;
+	if (aniId == 0) aniId = ID_ANI_PEACH_IDLE;
 
 	float d = 0;
-	if (this->state == PEACH_STATE_IDLE) d = PEACH_SIT_HEIGHT_ADJUST;
+	if (this->state == PEACH_STATE_CROUCH) d = PEACH_SIT_HEIGHT_ADJUST; // Sửa IDLE thành CROUCH
 
-	animations->Get(aniId)->Render(floor(x), floor(y + d), cam->GetCamX(), cam->GetCamY(), nx);
+	animations->Get(aniId)->Render(x, y + d, cam->GetCamX(), cam->GetCamY(), nx);
 }
 
 void CPeach::SetState(int state)

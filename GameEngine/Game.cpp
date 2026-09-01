@@ -5,15 +5,14 @@ CGame* CGame::__instance = NULL;
 
 
 
-/* Initialize DirectX, create a Direct3D device for rendering within the window, initial Sprite library for rendering 2D images - hWnd: Application window handle */
+/* Initialize DirectX 10 swap chain, double buffering, and bind it to the window handle */
 bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 {
 	this->hWnd = hWnd;
 	this->hInstance = hInstance;
 
-	//lấy kích thước của cửa sổ gắn vào backbuffer
 	RECT r;
-	GetClientRect(hWnd, &r); //VD: 800x600 thì hàm này trả về (0,0,800,600) với (left,top,right,bottom). Sau viết vòng lặp quét pixel thì ghi <right, <bottom.
+	GetClientRect(hWnd, &r);
 
 	backBufferWidth = (r.right - r.left);
 	backBufferHeight = (r.bottom - r.top);
@@ -150,6 +149,25 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 		DebugOut((wchar_t*)L"[ERROR] CreateBlendState failed! %s %d", _W(__FILE__), __LINE__, hr, errMsg);
 		return false;
 	}
+
+	//SAMPLER STATE POINT FOR PIXEL ART
+	D3D10_SAMPLER_DESC sampDesc;
+	ZeroMemory(&sampDesc, sizeof(sampDesc));
+	sampDesc.Filter = D3D10_FILTER_MIN_MAG_MIP_POINT;
+	sampDesc.AddressU = D3D10_TEXTURE_ADDRESS_CLAMP;
+	sampDesc.AddressV = D3D10_TEXTURE_ADDRESS_CLAMP;
+	sampDesc.AddressW = D3D10_TEXTURE_ADDRESS_CLAMP;
+	sampDesc.ComparisonFunc = D3D10_COMPARISON_NEVER;
+	sampDesc.MinLOD = 0;
+	sampDesc.MaxLOD = D3D10_FLOAT32_MAX;
+
+	hr = pD3DDevice->CreateSamplerState(&sampDesc, &this->pPointSamplerState);
+	if (hr != S_OK)
+	{
+		DebugOut(L"[ERROR] CreateSamplerState for Point Filtering failed!\n");
+		return false;
+	}
+
 	DebugOut((wchar_t*)L"[INFO] InitDirectX has been successful\n");
 
 	return true;
@@ -164,7 +182,7 @@ LPTEXTURE CGame::LoadTexture(LPCWSTR filePath, int ResourceID)
 	HRESULT hr;
 
 #ifdef _DEBUG
-	// LUỒNG 1: Đọc từ ổ cứng khi đang phát triển
+	//Load texture directly from disk via D3DX10CreateShaderResourceViewFromFile
 	D3DX10_IMAGE_LOAD_INFO FileLoadInfo;
 	ZeroMemory(&FileLoadInfo, sizeof(FileLoadInfo));
 	FileLoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
@@ -179,7 +197,7 @@ LPTEXTURE CGame::LoadTexture(LPCWSTR filePath, int ResourceID)
 	}
 #endif
 
-	// LUỒNG 2: Đọc từ RAM hoặc dự phòng khi File bị mất
+	//Load texture from RAM
 	if (gSpriteTextureRV == NULL)
 	{
 		HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(ResourceID), L"PNG");
@@ -301,7 +319,7 @@ void CGame::InitKeyboard(LPKEYEVENTHANDLER handler)
 
 void CGame::ProcessKeyboard()
 {
-	// Thêm chốt chặn này: Nếu Scene hiện tại không có KeyHandler thì bỏ qua, không xử lý phím
+	//If current scene doesn't have KeyHandler then skip
 	if (this->keyHandler == NULL) return;
 
 	HRESULT hr;
@@ -316,7 +334,7 @@ void CGame::ProcessKeyboard()
 			HRESULT h = didv->Acquire();
 			if (h == DI_OK)
 			{
-				DebugOut(L"[INFO] Keyboard re-acquired!\n");
+				DebugOut(L"[INFO] DirectInput keyboard focus re-acquired successfully.\n");
 			}
 			else return;
 		}

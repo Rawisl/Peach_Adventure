@@ -9,14 +9,17 @@ CAnimations* CAnimations::GetInstance()
 	return __instance;
 }
 
-void CAnimations::Add(std::string id, LPANIMATION ani)
+void CAnimations::Add(int id, LPANIMATION ani)
 {
 	animations[id] = ani;
 }
 
-LPANIMATION CAnimations::Get(std::string id)
+LPANIMATION CAnimations::Get(int id)
 {
-	return animations[id];
+	LPANIMATION ani = animations[id];
+	if (ani == NULL)
+		DebugOut(L"[ERROR] Failed to find animation id: %d\n", id);
+	return ani;
 }
 
 void CAnimations::Clear()

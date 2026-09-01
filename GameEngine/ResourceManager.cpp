@@ -12,10 +12,12 @@ CResourceManager* CResourceManager::GetInstance()
 	return __instance;
 }
 
+//loads text data (e.g., JSON maps). Prioritizes disk I/O in Debug mode for rapid iteration, 
+// and falls back to embedded Win32 binary resources for standalone Release builds.
 std::string CResourceManager::GetTextData(const std::string& filePath, int resourceId)
 {
 #ifdef _DEBUG
-	// Luồng 1: Đọc từ ổ cứng khi đang code
+	//read directly from disk. Allows hot-swapping assets without recompiling the game
 	std::ifstream f(filePath);
 	if (f.is_open())
 	{
@@ -23,14 +25,14 @@ std::string CResourceManager::GetTextData(const std::string& filePath, int resou
 		buffer << f.rdbuf();
 		return buffer.str();
 	}
-	DebugOut(L"[WARNING] Failed to load file from path, falling back to Resource ID\n");
+	DebugOut(L"[WARNING] Failed to load JSON from disk: %s. Falling back to embedded Resource ID: %d\n");
 #endif
 
-	// Luồng 2: Đọc từ bộ nhớ RAM khi build Release hoặc lỗi ổ cứng
+	//load data embedded within the .exe binary (RT_RCDATA) to prevent tampering and optimize load times
 	HRSRC hResInfo = FindResourceW(GetModuleHandle(NULL), MAKEINTRESOURCEW(resourceId), RT_RCDATA);
 	if (!hResInfo)
 	{
-		DebugOut(L"[ERROR] Resource ID not found\n");
+		DebugOut(L"[ERROR] Embedded Resource ID %d not found in executable.\n");
 		return "";
 	}
 

@@ -2,16 +2,21 @@
 #include "Goomba.h"
 #include "Collision.h"
 #include "Animations.h"
-
+#include "Debug.h"
+#include "PhysicsController.h"
 CGoomba::CGoomba(float x, float y) :CGameObject(x, y)
 {
 	this->ax = 0;
 	this->ay = GOOMBA_GRAVITY;
 	die_start = -1;
-	isDeleted = false;
 	SetState(GOOMBA_STATE_WALKING);
+	
+	DebugOut(L"\n[SPAWN] Goomba created at X: %f, Y: %f\n", x, y);
+}
 
-	DebugOut(L"[INFO] CGoomba instantiated at X: %f, Y: %f\n", x, y);
+CGoomba::~CGoomba()
+{
+	DebugOut(L"[DESTROY] Goomba completely removed from RAM at X: %f, Y: %f\n\n", x, y);
 }
 
 void CGoomba::GetBoundingBox(float& left, float& top, float& right, float& bottom)
@@ -39,61 +44,25 @@ void CGoomba::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 	vy += ay * dt;
 	vx += ax * dt;
 
-	// Hiển thị xác bẹp trong 500ms rồi mới bốc hơi
 	if ((state == GOOMBA_STATE_DIE) && (GetTickCount64() - die_start > 500))
 	{
 		isDeleted = true;
+		DebugOut(L"[DESPAWN] Goomba died by Peach -> Marked for deletion at X: %f, Y: %f\n", x, y);
 		return;
 	}
 
 	this->dt = dt;
-	dx = vx * dt;
-	dy = vy * dt;
+	int col_nx = 0, col_ny = 0;
 
-	std::vector<LPCOLLISIONEVENT> coEvents;
-	coEvents.clear();
+	// Goomba gọi hàm Bounce để luôn dội ngược khi đụng tường
+	CPhysicsController::MoveAndBounce(this, dt, coObjects, col_nx, col_ny);
 
-	if (coObjects != NULL)
-	{
-		CCollision::GetInstance()->Scan(this, dt, coObjects, coEvents);
+	if (col_nx != 0) {
+		DebugOut(L"[EVENT] Goomba hit wall (nx: %d), reversed direction.\n", col_nx);
 	}
 
-	if (coEvents.size() == 0)
-	{
-		x += dx;
-		y += dy;
-	}
-	else
-	{
-		LPCOLLISIONEVENT colX = NULL;
-		LPCOLLISIONEVENT colY = NULL;
-
-		CCollision::GetInstance()->Filter(this, coEvents, colX, colY, 1, 1, 1);
-
-		// --- Trục X ---
-		if (colX != NULL)
-		{
-			x += colX->t * dx + colX->nx * 0.4f;
-			vx = -vx; // Đụng tường tự động đảo hướng
-		}
-		else
-		{
-			x += dx;
-		}
-
-		// --- Trục Y ---
-		if (colY != NULL)
-		{
-			y += colY->t * dy + colY->ny * 0.4f;
-			vy = 0;
-		}
-		else
-		{
-			y += dy;
-		}
-	}
-
-	CCollision::GetInstance()->ClearDeleted(coEvents);
+	this->dx = this->vx * dt;
+	this->dy = this->vy * dt;
 }
 
 void CGoomba::Render(CCamera* cam)
@@ -101,7 +70,7 @@ void CGoomba::Render(CCamera* cam)
 	if (isDeleted) return;
 
 	CAnimations* animations = CAnimations::GetInstance();
-	std::string aniId = ID_ANI_GOOMBA_WALKING;
+	int aniId = ID_ANI_GOOMBA_WALKING;
 
 	if (state == GOOMBA_STATE_DIE)
 	{
@@ -109,7 +78,8 @@ void CGoomba::Render(CCamera* cam)
 		// aniId = ID_ANI_GOOMBA_DIE; 
 	}
 
-	animations->Get(aniId)->Render(floor(x), floor(y), cam->GetCamX(), cam->GetCamY(), 1);
+	// ĐẢM BẢO KHÔNG DÙNG floor() Ở ĐÂY, GIAO VIỆC ÉP KIỂU CHO GAMESPRITE
+	animations->Get(aniId)->Render(x, y, cam->GetCamX(), cam->GetCamY(), 1);
 }
 
 void CGoomba::SetState(int state)

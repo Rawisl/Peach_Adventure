@@ -11,7 +11,7 @@
 #define GOOMBA_STATE_WALKING 100
 #define GOOMBA_STATE_DIE 200
 
-#define ID_ANI_GOOMBA_WALKING "ani_goomba_walk"
+#define ID_ANI_GOOMBA_WALKING 10000
 // Tạm thời để trống ID die cho đến khi có sprite bẹp
 // #define ID_ANI_GOOMBA_DIE "ani_goomba_die" 
 
@@ -21,11 +21,11 @@ protected:
 	float ax;
 	float ay;
 	ULONGLONG die_start;
-	bool isDeleted; // Biến cờ đánh dấu đã chết/bị xóa
 
 public:
 	CGoomba(float x, float y);
-
+	virtual ~CGoomba();
+	virtual int IsBlocking() { return 0; }
 	virtual void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects);
 	virtual void Render(CCamera* cam);
 	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom);

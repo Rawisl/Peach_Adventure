@@ -22,13 +22,28 @@ protected:
 
 	int state;
 
-	int nx; //để lật sprite trái phải
+	int nx; //flip flag
+
+	bool isDeleted;
+	bool isStatic;
+
+	bool isActivated;
+
 public:
 
-	//bấm trái -> set nx = -1;
-	//bấm phải -> set nx = 1;
+	//press left -> set nx = -1;
+	//press right -> set nx = 1;
 
 	CGameObject(float x = 0.0f, float y = 0.0f, float vx = 0.0f, float vy = 0.0f, int state = -1, int nx = 1);
+
+	void SetStatic(bool s) { isStatic = s; }
+	bool IsStatic() { return isStatic; }
+
+	void SetActivated(bool a) { isActivated = a; }
+	bool IsActivated() { return isActivated; }
+
+	void Delete() { isDeleted = true; }
+	bool IsDeleted() { return isDeleted; }
 
 	void SetPosition(float x, float y) { this->x = x, this->y = y; }
 	void SetSpeed(float vx, float vy) { this->vx = vx, this->vy = vy; }
@@ -42,20 +57,18 @@ public:
 
 	void GetSpeed(float& vx, float& vy) { vx = this->vx; vy = this->vy; }
 
-	// Mặc định mọi vật (gạch, đất) đều cứng, cản chuyển động.
-	// Sau này con Nấm hay Tiền xu sẽ override hàm này và trả về 0 (cho phép đi xuyên)
 	virtual int IsBlocking() { return 1; }
 
-	// Khai báo khung va chạm AABB
+	//AABB bounding box
 	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom) = 0;
 
-	// Hàm vẽ cho World Space có trừ đi tọa độ camera
+	//render world space
 	virtual void Render(CCamera* cam = CCamera::GetInstance()) = 0;
 
-	// Hàm vẽ cho Screen Space không dùng camera
-
+	//reder screen space (without camera)
 	virtual void RenderUI() {}
-	// Bổ sung danh sách các object khác để chuẩn bị cho xét va chạm
+
+	//list of other objects to prepare for collision detection
 	virtual void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects = NULL) = 0;
 
 	virtual ~CGameObject() {}

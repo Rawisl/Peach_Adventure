@@ -1,7 +1,7 @@
 #pragma once
 #include "GameSprite.h"
 /*
-	Sprite animation
+	Assign a time to live to the sprite. Boom. We got sprite animation
 */
 class CAnimationFrame
 {

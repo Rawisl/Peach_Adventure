@@ -27,7 +27,7 @@ void CTextures::Add(std::string id, LPCWSTR filePath, int ResourceID)
 	}
 	else
 	{
-		// Cập nhật lời gọi hàm
+		//supports loading from a disk file through filePath or an embedded Win32 binary through ResourceID
 		LPTEXTURE tex = CGame::GetInstance()->LoadTexture(filePath, ResourceID);
 		if (tex != NULL)
 		{

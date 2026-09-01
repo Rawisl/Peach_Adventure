@@ -7,7 +7,8 @@
   ],
   "sprites": [
     {
-      "id": "spr_goomba_walk_1",
+      "name": "Walking-Goomba-1-Sprite",
+      "id": 10001,
       "l": 70,
       "t": 26,
       "r": 86,
@@ -15,7 +16,8 @@
       "textureId": "tex_goomba"
     },
     {
-      "id": "spr_goomba_walk_2",
+      "name": "Walking-Goomba-2-Sprite",
+      "id": 10002,
       "l": 89,
       "t": 26,
       "r": 105,
@@ -25,11 +27,11 @@
   ],
   "animations": [
     {
-      "id": "ani_goomba_walk",
+      "id": 10000,
       "defaultTime": 150,
       "frames": [
-        { "spriteId": "spr_goomba_walk_1" },
-        { "spriteId": "spr_goomba_walk_2" }
+        { "spriteId": 10001 },
+        { "spriteId": 10002 }
       ]
     }
   ]

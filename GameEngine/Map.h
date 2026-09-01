@@ -3,7 +3,7 @@
 #include <string>
 #include "Layer.h"
 
-// Cấu trúc lưu trữ data thô của các vật thể/va chạm
+//storing raw data of objects/collisions
 struct EntityConfig
 {
 	std::string id;
@@ -18,16 +18,21 @@ class CMap
 private:
 	std::vector<LPLAYER> layers;
 	std::vector<EntityConfig> entities;
+	int mapWidth;
+	int mapHeight;
 
 public:
 	CMap() {}
 
-	// texBaseId: Điểm neo ID của tile. Ví dụ set là 2000, nếu JSON nhả ra tile 14, ID thực tế là 2014.
+	// texBaseId: the base anchor ID for tiles. For example, if set to 2000 and the JSON yields tile 14, the actual ID will be 2014
 	void LoadMap(const std::string& filePath, int texBaseId);
 
 	void Render(CCamera* cam);
 
 	std::vector<EntityConfig> GetEntities() { return entities; }
+
+	int GetMapWidth() { return mapWidth; }
+	int GetMapHeight() { return mapHeight; }
 
 	~CMap();
 };
