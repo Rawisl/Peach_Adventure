@@ -5,34 +5,171 @@
 #include "Collision.h"
 #include "PhysicsController.h"
 #include "Debug.h"
+#include <dinput.h>
+
+CPeach::CPeach(float x, float y, int level) : CGameObject(x, y)
+{
+	this->level = level;
+	this->state = STATE_IDLE;
+	this->ax = 0.0f;
+	this->isOnGround = false;
+	this->target_nx = 0;
+	this->isHoldingRun = false;
+	this->isCrouching = false;
+	this->untouchable_start = 0;
+	this->transform_start = 0;
+}
 
 void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
+	if (state == STATE_TRANSFORMING || state == STATE_DIE) return;
+
 	this->dt = dt;
-
 	vy += PEACH_GRAVITY * dt;
-	vx += ax * dt;
 
-	float limit = abs(maxVx);
-	if (vx > limit) vx = limit;
-	if (vx < -limit) vx = -limit;
-
-	int col_nx = 0, col_ny = 0;
-
-	// KCC tiếp quản hoàn toàn việc di chuyển, trả về thông tin va chạm
-	CPhysicsController::MoveAndSlide(this, dt, coObjects, isOnGround, col_nx, col_ny);
-
-	// Xử lý Gameplay Logic dựa trên kết quả của KCC
-	if (isOnGround)
+	//smooth skidding logic
+	if (isOnGround && isCrouching && level != LEVEL_SMALL)
 	{
-		if (state == PEACH_STATE_FALL || state == PEACH_STATE_JUMP)
-			SetState(PEACH_STATE_IDLE);
+		ax = 0.0f; // Ngồi thì không được cấp lực
+	}
+	else if (target_nx != 0)
+	{
+		nx = target_nx;
 
+		if (vx * target_nx < 0) {
+			ax = PEACH_ACCEL_SKID_X * target_nx;
+		}
+		else {
+			ax = (isHoldingRun ? PEACH_ACCEL_RUN_X : PEACH_ACCEL_WALK_X) * target_nx;
+		}
+	}
+	else
+	{
+		ax = 0.0f;
 	}
 
-	// Cập nhật lại dx, dy nội bộ phòng hờ các lớp UI cần dùng
-	this->dx = this->vx * dt;
-	this->dy = this->vy * dt;
+	vx += ax * dt;
+
+	if (isOnGround && (target_nx == 0 || isCrouching))
+	{
+		float friction = PEACH_FRICTION * dt;
+		if (vx > 0) { vx -= friction; if (vx < 0) vx = 0; }
+		else if (vx < 0) { vx += friction; if (vx > 0) vx = 0; }
+	}
+
+	float limit = isHoldingRun ? PEACH_RUNNING_SPEED : PEACH_WALKING_SPEED;
+	if (abs(vx) > limit)
+	{
+		float drag = PEACH_FRICTION * dt;
+		if (vx > 0) { vx -= drag; if (vx < limit) vx = limit; }
+		else if (vx < 0) { vx += drag; if (vx > -limit) vx = -limit; }
+	}
+
+	//collisions
+	int col_nx = 0, col_ny = 0;
+	CPhysicsController::MoveAndSlide(this, dt, coObjects, isOnGround, col_nx, col_ny);
+
+	//wall jitter fix
+	if (col_nx != 0 && target_nx == col_nx)
+	{
+		vx = 0.0f;
+	}
+
+	if (!isOnGround)
+	{
+		SetState(vy < 0 ? STATE_JUMPING : STATE_FALLING);
+	}
+	else
+	{
+		if (isCrouching && level != LEVEL_SMALL) {
+			SetState(STATE_CROUCHING);
+		}
+		else if (target_nx == 0 && vx == 0.0f) {
+			SetState(STATE_IDLE);
+		}
+		else if (vx * target_nx < 0) {
+			SetState(STATE_SKIDDING);
+		}
+		else {
+			SetState(abs(vx) >= PEACH_WALKING_SPEED ? STATE_RUNNING : STATE_WALKING);
+		}
+	}
+}
+
+void CPeach::SetState(int state)
+{
+	switch (state)
+	{
+	case STATE_JUMPING:
+		if (isOnGround) {
+			vy = (abs(vx) > PEACH_WALKING_SPEED) ? -PEACH_JUMP_RUN_SPEED_Y : -PEACH_JUMP_SPEED_Y;
+			isOnGround = false;
+		}
+		break;
+	case STATE_DIE:
+		vy = -PEACH_JUMP_SPEED_Y;
+		vx = ax = 0.0f;
+		break;
+	}
+	CGameObject::SetState(state);
+}
+
+void CPeach::SetLevel(int l)
+{
+	//offset Y for big level
+	if (this->level == LEVEL_SMALL && l != LEVEL_SMALL)
+	{
+		y -= (PEACH_BBOX_HEIGHT_BIG - PEACH_BBOX_HEIGHT_SMALL);
+	}
+	else if (this->level != LEVEL_SMALL && l == LEVEL_SMALL)
+	{
+		y += (PEACH_BBOX_HEIGHT_BIG - PEACH_BBOX_HEIGHT_SMALL);
+	}
+
+	this->level = l;
+	SetState(STATE_TRANSFORMING);
+}
+
+int CPeach::GetAnimationId()
+{
+	int baseId = 1000;
+	switch (state)
+	{
+	case STATE_JUMPING:		baseId = 4000; break;
+	case STATE_FALLING:		baseId = 5000; break;
+	case STATE_CROUCHING:	baseId = 6000; break;
+	case STATE_SKIDDING:	baseId = 7000; break;
+	case STATE_RUNNING:		baseId = 3000; break;
+	case STATE_DIE:			baseId = 8000; break;
+	case STATE_WALKING:
+		baseId = 2000;
+		break;
+	default:
+		baseId = 1000;
+		break;
+	}
+
+	//flicking effect when transforming
+	if (state == STATE_TRANSFORMING)
+	{
+		return (GetTickCount64() % 2 == 0) ? 1000 : 1100;
+	}
+
+	// Offset Level (Small: +0, Big: +100, Fire: +200)
+	return baseId + ((level - 1) * 100);
+}
+
+void CPeach::Render(CCamera* cam)
+{
+	if (untouchable_start > 0 && (GetTickCount64() % 100 < 50)) return;
+
+	int aniId = GetAnimationId();
+	LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
+
+	if (ani == NULL) ani = CAnimations::GetInstance()->Get(1000);
+
+	float d = (state == STATE_CROUCHING) ? PEACH_SIT_HEIGHT_ADJUST : 0;
+	ani->Render(x, y + d, cam->GetCamX(), cam->GetCamY(), nx);
 }
 
 void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom)
@@ -40,136 +177,27 @@ void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom
 	left = x;
 	top = y;
 
-	if (this->state == PEACH_STATE_CROUCH)
+	if (level == LEVEL_SMALL)
 	{
-		right = x + PEACH_WIDTH;
-		bottom = y + (PEACH_HEIGHT - PEACH_SIT_HEIGHT_ADJUST);
-	}
-	else if (level == PEACH_LEVEL_BIG)
-	{
-		right = x + BIG_PEACH_WIDTH;
-		bottom = y + BIG_PEACH_HEIGHT;
+		right = x + PEACH_BBOX_WIDTH_SMALL;
+		bottom = y + PEACH_BBOX_HEIGHT_SMALL;
 	}
 	else
 	{
-		right = x + PEACH_WIDTH;
-		bottom = y + PEACH_HEIGHT;
+		right = x + PEACH_BBOX_WIDTH_BIG;
+		bottom = y + PEACH_BBOX_HEIGHT_BIG - ((state == STATE_CROUCHING) ? PEACH_SIT_HEIGHT_ADJUST : 0);
 	}
 }
 
-void CPeach::Render(CCamera* cam)
+
+void CPeach::OnKeyDown(int KeyCode)
 {
-	CAnimations* animations = CAnimations::GetInstance();
-
-	int aniId = 0;
-
-	if (!isOnGround)
-	{
-		if (vy < 0)
-			aniId = ID_ANI_PEACH_JUMP;
-		else
-			aniId = ID_ANI_PEACH_FALL;
-	}
-	else
-	{
-		if (this->state == PEACH_STATE_CROUCH)
-		{
-			aniId = ID_ANI_PEACH_CROUCHING;
-		}
-		else if (vx != 0 && nx * vx < 0)
-		{
-			aniId = ID_ANI_PEACH_SKID;
-		}
-		else
-		{
-			switch (this->state)
-			{
-			case PEACH_STATE_RUNNING_RIGHT:
-			case PEACH_STATE_RUNNING_LEFT:
-				aniId = ID_ANI_PEACH_RUNNING;
-				break;
-			case PEACH_STATE_WALKING_RIGHT:
-			case PEACH_STATE_WALKING_LEFT:
-				aniId = ID_ANI_PEACH_WALKING;
-				break;
-			case PEACH_STATE_IDLE:
-			default:
-				aniId = ID_ANI_PEACH_IDLE;
-				break;
-			}
-		}
-	}
-
-	if (aniId == 0) aniId = ID_ANI_PEACH_IDLE;
-
-	float d = 0;
-	if (this->state == PEACH_STATE_CROUCH) d = PEACH_SIT_HEIGHT_ADJUST; // Sửa IDLE thành CROUCH
-
-	animations->Get(aniId)->Render(x, y + d, cam->GetCamX(), cam->GetCamY(), nx);
+	if (KeyCode == DIK_S || KeyCode == DIK_UPARROW)
+		SetState(STATE_JUMPING);
 }
 
-void CPeach::SetState(int state)
+void CPeach::OnKeyUp(int KeyCode)
 {
-	switch (state)
-	{
-	case PEACH_STATE_RUNNING_RIGHT:
-		maxVx = PEACH_RUNNING_SPEED;
-		ax = PEACH_ACCEL_RUN_X;
-		nx = 1;
-		break;
-	case PEACH_STATE_RUNNING_LEFT:
-		maxVx = -PEACH_RUNNING_SPEED;
-		ax = -PEACH_ACCEL_RUN_X;
-		nx = -1;
-		break;
-	case PEACH_STATE_WALKING_RIGHT:
-		maxVx = PEACH_WALKING_SPEED;
-		ax = PEACH_ACCEL_WALK_X;
-		nx = 1;
-		break;
-	case PEACH_STATE_WALKING_LEFT:
-		maxVx = -PEACH_WALKING_SPEED;
-		ax = -PEACH_ACCEL_WALK_X;
-		nx = -1;
-		break;
-	case PEACH_STATE_JUMP:
-		if (isOnGround)
-		{
-			if (abs(this->vx) > PEACH_WALKING_SPEED + 0.01f)
-				vy = -PEACH_JUMP_RUN_SPEED_Y;
-			else
-				vy = -PEACH_JUMP_SPEED_Y;
-		}
-		break;
-
-	case PEACH_STATE_JUMP_RELEASE:
-		if (vy < 0)
-		{
-			vy = vy / 2;
-		}
-		break;
-
-	case PEACH_STATE_CROUCH:
-		vx = 0;
-		ax = 0;
-		if (this->level == PEACH_LEVEL_SMALL)
-		{
-			state = PEACH_STATE_IDLE;
-		}
-		break;
-
-	case PEACH_STATE_CROUCH_RELEASE:
-		state = PEACH_STATE_IDLE;
-		break;
-
-	case PEACH_STATE_IDLE:
-		ax = 0.0f;
-		if (isOnGround)
-		{
-			vx = 0.0f;
-		}
-		break;
-	}
-
-	CGameObject::SetState(state);
+	if (KeyCode == DIK_S || KeyCode == DIK_UPARROW)
+		if (vy < 0) vy = vy / 2.0f;
 }
