@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "GameObject.h"
+#include "DynamicObject.h"
 #include "Game.h"
 
 //PHYSIC CONST
@@ -26,7 +26,7 @@
 #define PEACH_UNTOUCHABLE_TIME	2000
 #define PEACH_TRANSFORM_TIME	500
 
-class CPeach : public CGameObject
+class CPeach : public CDynamicObject
 {
 public:
 
@@ -80,6 +80,8 @@ public:
 	void SetLevel(int l);
 	void StartUntouchable() { untouchable_start = GetTickCount64(); }
 
+	//collision callback
+	void OnCollisionWith(CCollisionEvent* e) override;
 	//Delegate key
 	void SetIntentDirection(int dir) { target_nx = dir; }
 	void SetIntentRun(bool run) { isHoldingRun = run; }

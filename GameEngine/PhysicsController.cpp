@@ -64,6 +64,16 @@ void CPhysicsController::MoveAndSlide(CGameObject* obj, DWORD dt, std::vector<LP
 		float min_ty = colY ? colY->t : 1.0f;
 		float min_t = min(min_tx, min_ty);
 
+		//trigger collision event, call func to handle collision - for player
+		for (UINT i = 0; i < coEvents.size(); i++)
+		{
+			CCollisionEvent& c = coEvents[i];
+			if (!c.isDeleted && c.t <= min_t)
+			{
+				obj->OnCollisionWith(&c);
+			}
+		}
+
 		//Move to the point of impact, then push out slightly SKIN_WIDTH
 		if (colX && colX->t == min_t)
 		{
@@ -157,6 +167,16 @@ void CPhysicsController::MoveAndBounce(CGameObject* obj, DWORD dt, std::vector<L
 		float min_tx = colX ? colX->t : 1.0f;
 		float min_ty = colY ? colY->t : 1.0f;
 		float min_t = min(min_tx, min_ty);
+
+		//handle collision - for enemies, bosses
+		for (UINT i = 0; i < coEvents.size(); i++)
+		{
+			CCollisionEvent& c = coEvents[i];
+			if (!c.isDeleted && c.t <= min_t)
+			{
+				obj->OnCollisionWith(&c);
+			}
+		}
 
 		//Bounce
 		if (colX && colX->t == min_t)

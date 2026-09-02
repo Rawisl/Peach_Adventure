@@ -2,36 +2,54 @@
   "textures": [
     {
       "id": "tex_goomba",
-      "path": "Resources\\Enemy\\custom_enemy_snes_style.png"
+      "path": "Resources\\Enemy\\basic-enemies-snes.png"
     }
   ],
   "sprites": [
     {
       "name": "Walking-Goomba-1-Sprite",
       "id": 10001,
-      "l": 70,
-      "t": 26,
-      "r": 86,
-      "b": 42,
+      "l": 1,
+      "t": 45,
+      "r": 17,
+      "b": 61,
       "textureId": "tex_goomba"
     },
     {
       "name": "Walking-Goomba-2-Sprite",
       "id": 10002,
-      "l": 89,
-      "t": 26,
-      "r": 105,
-      "b": 42,
+      "l": 18,
+      "t": 45,
+      "r": 34,
+      "b": 61,
+      "textureId": "tex_goomba"
+    },
+    {
+      "name": "Die-Goomba-Sprite",
+      "id": 20001,
+      "l": 35,
+      "t": 45,
+      "r": 51,
+      "b": 61,
       "textureId": "tex_goomba"
     }
   ],
   "animations": [
     {
+      "name": "Walking-Anim",
       "id": 10000,
       "defaultTime": 150,
       "frames": [
         { "spriteId": 10001 },
         { "spriteId": 10002 }
+      ]
+    },
+    {
+      "name": "Die-Anim",
+      "id": 20000,
+      "defaultTime": 100,
+      "frames": [
+        { "spriteId": 20001 }
       ]
     }
   ]

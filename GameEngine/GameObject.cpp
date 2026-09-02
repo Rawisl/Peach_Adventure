@@ -4,20 +4,14 @@
 /*
 	Initialize game object
 */
-CGameObject::CGameObject(float x, float y, float vx, float vy, int state, int nx)
+CGameObject::CGameObject(float x, float y)
 {
 	this->x = x;
 	this->y = y;
-	this->vx = vx;
-	this->vy = vy;
-	this->state = state;
-	this->nx = nx;
-
-	this->dt = 0;
-	this->dx = 0.0f;
-	this->dy = 0.0f;
+	this->state = -1;
 
 	this->isDeleted = false;
-	this->isStatic = false;
 	this->isActivated = false;
+	this->objType = OBJECT_TYPE_UNKNOWN;
+	this->isStatic = false;
 }
