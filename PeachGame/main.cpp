@@ -10,6 +10,9 @@
 #include "SceneManager.h"
 #include "World1_1.h"
 
+#include <mmsystem.h>
+#pragma comment(lib, "winmm.lib")
+
 #define APP_CLASS L"PeachGameWindow"
 #define WINDOW_TITLE L"Peach's Adventure"
 #define WINDOW_WIDTH 800
@@ -99,8 +102,16 @@ int GameRun()
 {
 	MSG msg;
 	int done = 0;
-	ULONGLONG frameStart = GetTickCount64();
-	ULONGLONG tickPerFrame = 1000 / MAX_FRAME_RATE;
+
+	LARGE_INTEGER timeFreq;
+	LARGE_INTEGER timeStart;
+	LARGE_INTEGER timeNow;
+	QueryPerformanceFrequency(&timeFreq);
+	QueryPerformanceCounter(&timeStart);
+
+	LONGLONG ticksPerFrame = timeFreq.QuadPart / MAX_FRAME_RATE;
+
+	timeBeginPeriod(1);
 
 	while (!done)
 	{
@@ -112,25 +123,37 @@ int GameRun()
 			DispatchMessage(&msg);
 		}
 
-		ULONGLONG now = GetTickCount64();
-		ULONGLONG dt = now - frameStart;
+		QueryPerformanceCounter(&timeNow);
+		LONGLONG dtTicks = timeNow.QuadPart - timeStart.QuadPart;
 
-		if (dt >= tickPerFrame)
+		if (dtTicks >= ticksPerFrame)
 		{
-			frameStart = now;
+			//reverse ticks into mili-secs
+			DWORD dt = (DWORD)((dtTicks * 1000) / timeFreq.QuadPart);
+			timeStart = timeNow;
 
-			//SceneManager handle all the scenes here
-			CSceneManager::GetInstance()->Update((DWORD)dt);
+			CSceneManager::GetInstance()->Update(dt);
 			CGame::GetInstance()->ProcessKeyboard();
 			CSceneManager::GetInstance()->Render();
-			DebugOutTitle(L"FPS: %d", 1000 / dt);
+
+			if (dt > 0)
+			{
+				DebugOutTitle(L"FPS: %d", 1000 / dt);
+			}
 		}
 		else
 		{
-			Sleep((DWORD)(tickPerFrame - dt));
+			LONGLONG remainingTicks = ticksPerFrame - dtTicks;
+			DWORD remainingMs = (DWORD)((remainingTicks * 1000) / timeFreq.QuadPart);
+
+			if (remainingMs > 0)
+			{
+				Sleep(remainingMs);
+			}
 		}
 	}
 
+	timeEndPeriod(1);
 	return 1;
 }
 
