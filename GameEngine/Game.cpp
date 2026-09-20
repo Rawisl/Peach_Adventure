@@ -22,9 +22,9 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 	ZeroMemory(&swapChainDesc, sizeof(swapChainDesc));
 
 	// Fill in the needed values
-	swapChainDesc.BufferCount = 1; // Số lượng back buffer
+	swapChainDesc.BufferCount = 1; //back buffer count
 
-	//kích thước back buffer	
+	//back buffer's size	
 	swapChainDesc.BufferDesc.Width = backBufferWidth;
 	swapChainDesc.BufferDesc.Height = backBufferHeight;
 

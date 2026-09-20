@@ -1,4 +1,4 @@
-﻿#pragma once//giúp file không bị include trùng lặp
+﻿#pragma once
 #include <windows.h>
 #include <signal.h>
 #include <string.h>
@@ -17,9 +17,9 @@
 		vswprintf_s(s, fmt, argp);	\
 		va_end(argp);				\
 }
-// Hàm in ra cửa sổ Output của Visual Studio
+
 void DebugOut(const wchar_t* fmt, ...);
 
-// Hàm đổi tên cửa sổ game (để hiện FPS chẳng hạn)
+
 void DebugOutTitle(const wchar_t* fmt, ...);
 void SetDebugWindow(HWND hwnd);

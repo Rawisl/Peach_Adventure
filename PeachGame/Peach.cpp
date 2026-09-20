@@ -7,7 +7,7 @@
 #include "Debug.h"
 #include <dinput.h>
 
-CPeach::CPeach(float x, float y, int level) : CGameObject(x, y)
+CPeach::CPeach(float x, float y, int level) : CDynamicObject(x, y)
 {
 	this->level = level;
 	this->state = STATE_IDLE;
@@ -18,11 +18,26 @@ CPeach::CPeach(float x, float y, int level) : CGameObject(x, y)
 	this->isCrouching = false;
 	this->untouchable_start = 0;
 	this->transform_start = 0;
+	SetType(OBJECT_TYPE_PLAYER);
 }
 
 void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
-	if (state == STATE_TRANSFORMING || state == STATE_DIE) return;
+	if (state == STATE_DIE)
+	{
+		vy += PEACH_GRAVITY * dt;
+		x += vx * dt;
+		y += vy * dt;
+		return;
+	}
+
+	if (state == STATE_TRANSFORMING) return;
+
+	//TODO: Adjust this after developing peach's level
+	if (untouchable_start > 0 && GetTickCount64() - untouchable_start > PEACH_UNTOUCHABLE_TIME)
+	{
+		untouchable_start = 0;
+	}
 
 	this->dt = dt;
 	vy += PEACH_GRAVITY * dt;
@@ -30,7 +45,7 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	//smooth skidding logic
 	if (isOnGround && isCrouching && level != LEVEL_SMALL)
 	{
-		ax = 0.0f; // Ngồi thì không được cấp lực
+		ax = 0.0f;
 	}
 	else if (target_nx != 0)
 	{
@@ -69,6 +84,13 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	int col_nx = 0, col_ny = 0;
 	CPhysicsController::MoveAndSlide(this, dt, coObjects, isOnGround, col_nx, col_ny);
 
+	if (state == STATE_DIE)
+	{
+		vy = -PEACH_JUMP_SPEED_Y;
+		vx = 0.0f;
+		return;
+	}
+	if (state == STATE_TRANSFORMING) return;
 	//wall jitter fix
 	if (col_nx != 0 && target_nx == col_nx)
 	{
@@ -200,4 +222,35 @@ void CPeach::OnKeyUp(int KeyCode)
 {
 	if (KeyCode == DIK_S || KeyCode == DIK_UPARROW)
 		if (vy < 0) vy = vy / 2.0f;
+}
+
+void CPeach::OnCollisionWith(CCollisionEvent* e)
+{
+	if (e->obj->IsDeleted()) return;
+	if (state == STATE_DIE || state == STATE_TRANSFORMING || untouchable_start > 0) return;
+
+	if (e->obj->GetType() == OBJECT_TYPE_ENEMY)
+	{
+		//check if enemy dead
+		if (e->obj->GetState() == 200) return;
+
+		//step on enemies's head
+		if (e->ny < 0)
+		{
+			vy = -PEACH_JUMP_SPEED_Y;
+			e->obj->TakeDamage(this);
+		}
+		else if (e->nx != 0 || e->ny > 0)
+		{
+			if (level > LEVEL_SMALL)
+			{
+				SetLevel(LEVEL_SMALL);
+				StartUntouchable();
+			}
+			else
+			{
+				SetState(STATE_DIE);
+			}
+		}
+	}
 }

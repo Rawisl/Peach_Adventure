@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "GameObject.h"
+#include "Enemy.h"
 
 #define GOOMBA_WALKING_SPEED 0.05f
 #define GOOMBA_GRAVITY 0.002f
@@ -12,24 +12,16 @@
 #define GOOMBA_STATE_DIE 200
 
 #define ID_ANI_GOOMBA_WALKING 10000
-// Tạm thời để trống ID die cho đến khi có sprite bẹp
-// #define ID_ANI_GOOMBA_DIE "ani_goomba_die" 
+#define ID_ANI_GOOMBA_DIE 20000
 
-class CGoomba : public CGameObject
+class CGoomba : public CEnemy
 {
-protected:
-	float ax;
-	float ay;
-	ULONGLONG die_start;
-
 public:
 	CGoomba(float x, float y);
-	virtual ~CGoomba();
-	virtual int IsBlocking() { return 0; }
-	virtual void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects);
-	virtual void Render(CCamera* cam);
-	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom);
-	virtual void SetState(int state);
+	virtual void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects) override;
+	virtual void Render(CCamera* cam) override;
+	virtual void GetBoundingBox(float& left, float& top, float& right, float& bottom) override;
+	virtual void SetState(int state) override;
 
-	bool IsDeleted() { return isDeleted; }
+	virtual void TakeDamage(CGameObject* source) override;
 };
