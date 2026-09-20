@@ -12,7 +12,6 @@ CGoomba::CGoomba(float x, float y) : CEnemy(x, y)
 
 void CGoomba::GetBoundingBox(float& left, float& top, float& right, float& bottom)
 {
-	// Đã fix lỗi cộng dồn offset: Khai báo top = y tuyệt đối chuẩn xác
 	left = x;
 	top = y;
 	right = left + GOOMBA_BBOX_WIDTH;
@@ -27,12 +26,11 @@ void CGoomba::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 {
 	if (isDeleted) return;
 
-	// FIX: Nếu đã chết bẹp, ngắt hoàn toàn vật lý, chỉ đếm ngược chờ xóa
 	if (state == GOOMBA_STATE_DIE)
 	{
 		if (GetTickCount64() - die_start > 500)
 		{
-			Delete(); // Gọi hàm xóa an toàn từ CGameObject
+			Delete();
 		}
 		return;
 	}
@@ -42,7 +40,6 @@ void CGoomba::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 
 	CPhysicsController::MoveAndBounce(this, dt, coObjects, col_nx, col_ny);
 
-	// Đồng bộ hướng nhìn với vận tốc để đổi chiều sprite chuẩn xác
 	if (vx < 0) nx = -1;
 	else if (vx > 0) nx = 1;
 }

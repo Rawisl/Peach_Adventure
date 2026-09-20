@@ -52,26 +52,26 @@ void CPhysicsController::MoveAndSlide(CGameObject* obj, DWORD dt, std::vector<LP
 		//find the earliest blocking impacts on X and Y axes
 		CCollision::GetInstance()->Filter(obj, coEvents, colX, colY, 1, 1, 1);
 
-		if (colX == NULL && colY == NULL)
-		{
-			x += dx;
-			y += dy;
-			obj->SetPosition(x, y);
-			break;
-		}
-
 		float min_tx = colX ? colX->t : 1.0f;
 		float min_ty = colY ? colY->t : 1.0f;
 		float min_t = min(min_tx, min_ty);
 
-		//trigger collision event, call func to handle collision - for player
 		for (UINT i = 0; i < coEvents.size(); i++)
 		{
 			CCollisionEvent& c = coEvents[i];
 			if (!c.isDeleted && c.t <= min_t)
 			{
 				obj->OnCollisionWith(&c);
+				obj->GetSpeed(frame_vx, frame_vy);
 			}
+		}
+
+		if (colX == NULL && colY == NULL)
+		{
+			x += dx;
+			y += dy;
+			obj->SetPosition(x, y);
+			break;
 		}
 
 		//Move to the point of impact, then push out slightly SKIN_WIDTH
@@ -156,14 +156,6 @@ void CPhysicsController::MoveAndBounce(CGameObject* obj, DWORD dt, std::vector<L
 		CCollisionEvent* colY = NULL;
 		CCollision::GetInstance()->Filter(obj, coEvents, colX, colY, 1, 1, 1);
 
-		if (colX == NULL && colY == NULL)
-		{
-			x += dx;
-			y += dy;
-			obj->SetPosition(x, y);
-			break;
-		}
-
 		float min_tx = colX ? colX->t : 1.0f;
 		float min_ty = colY ? colY->t : 1.0f;
 		float min_t = min(min_tx, min_ty);
@@ -176,6 +168,14 @@ void CPhysicsController::MoveAndBounce(CGameObject* obj, DWORD dt, std::vector<L
 			{
 				obj->OnCollisionWith(&c);
 			}
+		}
+
+		if (colX == NULL && colY == NULL)
+		{
+			x += dx;
+			y += dy;
+			obj->SetPosition(x, y);
+			break;
 		}
 
 		//Bounce

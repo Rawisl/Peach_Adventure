@@ -11,8 +11,6 @@ protected:
 	CPeach* player;
 	CMap* gameMap;
 	CObjectManager* objManager;
-
-	// Dữ liệu tùy biến cho từng Map
 	std::string mapFilePath;
 	int texBaseId;
 

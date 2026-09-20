@@ -23,9 +23,17 @@ CPeach::CPeach(float x, float y, int level) : CDynamicObject(x, y)
 
 void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
-	if (state == STATE_TRANSFORMING || state == STATE_DIE) return;
+	if (state == STATE_DIE)
+	{
+		vy += PEACH_GRAVITY * dt;
+		x += vx * dt;
+		y += vy * dt;
+		return;
+	}
 
-	//TOGO: Adjust this after developing peach's level
+	if (state == STATE_TRANSFORMING) return;
+
+	//TODO: Adjust this after developing peach's level
 	if (untouchable_start > 0 && GetTickCount64() - untouchable_start > PEACH_UNTOUCHABLE_TIME)
 	{
 		untouchable_start = 0;
@@ -76,6 +84,13 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 	int col_nx = 0, col_ny = 0;
 	CPhysicsController::MoveAndSlide(this, dt, coObjects, isOnGround, col_nx, col_ny);
 
+	if (state == STATE_DIE)
+	{
+		vy = -PEACH_JUMP_SPEED_Y;
+		vx = 0.0f;
+		return;
+	}
+	if (state == STATE_TRANSFORMING) return;
 	//wall jitter fix
 	if (col_nx != 0 && target_nx == col_nx)
 	{
@@ -216,13 +231,16 @@ void CPeach::OnCollisionWith(CCollisionEvent* e)
 
 	if (e->obj->GetType() == OBJECT_TYPE_ENEMY)
 	{
+		//check if enemy dead
+		if (e->obj->GetState() == 200) return;
+
 		//step on enemies's head
 		if (e->ny < 0)
 		{
 			vy = -PEACH_JUMP_SPEED_Y;
 			e->obj->TakeDamage(this);
 		}
-		else
+		else if (e->nx != 0 || e->ny > 0)
 		{
 			if (level > LEVEL_SMALL)
 			{

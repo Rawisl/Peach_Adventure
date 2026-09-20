@@ -16,7 +16,7 @@
 #define ID_TEX_MAP "tex_map"
 #define BACKGROUND_COLOR D3DXCOLOR(235.0f/255.0f, 143.0f/255.0f, 201.0f/255.0f, 1.0f)
 
-// Giá trị Fallback nếu Level Designer quên đặt Peach vào Map
+//fall back value when forgeting spawn peach in LDtk
 #define PEACH_FALLBACK_X 10.0f
 #define PEACH_FALLBACK_Y 100.0f
 
@@ -26,7 +26,7 @@ CLevelScene::CLevelScene(int id, LPCWSTR filePath) : CScene(id, filePath)
 	gameMap = NULL;
 	objManager = new CObjectManager();
 	texBaseId = 2000;
-	mapFilePath = ""; // Sẽ được lớp con gán
+	mapFilePath = "";
 }
 
 void CLevelScene::Load()
@@ -34,7 +34,7 @@ void CLevelScene::Load()
 	CTextures* textures = CTextures::GetInstance();
 	CSprites* sprites = CSprites::GetInstance();
 
-	// Tải tài nguyên chung của màn chơi
+	//load global resource
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Peach\\peach_data.json");
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Enemy\\goomba_data.json");
 
@@ -62,11 +62,9 @@ void CLevelScene::Load()
 	}
 
 	gameMap = new CMap();
-	// DÙNG BIẾN mapFilePath THAY VÌ HARDCODE TÊN FILE
 	if (mapFilePath != "")
 	{
 		gameMap->LoadMap(mapFilePath, texBaseId);
-		// [CHÈN VÀO ĐÂY]: Khởi tạo lưới không gian sau khi có thông số từ Map
 		objManager->InitGrid(gameMap->GetMapWidth(), gameMap->GetMapHeight());
 	}
 	else
@@ -99,7 +97,6 @@ void CLevelScene::Load()
 		}
 	}
 
-	// FALLBACK: Nếu quyên đặt Peach
 	if (player == NULL)
 	{
 		DebugOut(L"[WARNING] Peach Entity not found in map! Using fallback spawn.\n");
@@ -120,11 +117,21 @@ void CLevelScene::Update(DWORD dt)
 	int screenWidth = CGame::GetInstance()->GetBackBufferWidth();
 	int screenHeight = CGame::GetInstance()->GetBackBufferHeight();
 
-	// 1. CẬP NHẬT VẬT LÝ CHO TẤT CẢ OBJECT TRƯỚC!
-	// Đảm bảo Peach đã di chuyển xong xuôi trong frame này
+	//update objects's physic
 	objManager->Update(dt, cam, gameMap);
+	if (player == NULL || player->IsDeleted()) return;
 
-	// 2. TÍNH TOÁN CAMERA THEO TỌA ĐỘ MỚI CỦA PEACH
+	if (player->GetState() == CPeach::STATE_DIE)
+	{
+		float cy = cam->GetCamY();
+		if (player->GetY() > cy + screenHeight + 50.0f)
+		{
+			// TODO: Reload Game / Reset Scene tại đây thay vì Delete() object
+			// Ví dụ: CGame::GetInstance()->InitiateSwitchScene(...)
+		}
+		return;
+	}
+
 	float old_cx = cam->GetCamX();
 	cam->SetSize(screenWidth, screenHeight);
 
@@ -138,7 +145,7 @@ void CLevelScene::Update(DWORD dt)
 	float cx = cam->GetCamX();
 	float cy = cam->GetCamY();
 
-	// 3. KẸP BIÊN CAMERA
+	//camera clamping
 	if (cx < old_cx) cx = old_cx;
 
 	if (gameMap != NULL)
@@ -153,10 +160,9 @@ void CLevelScene::Update(DWORD dt)
 		if (cy + screenHeight > mapHeight) cy = (float)(mapHeight - screenHeight);
 	}
 
-	// TRẢ LẠI ĐÀ (MOMENTUM) CHO CAMERA - KHÔNG ĐƯỢC ÉP KIỂU Ở ĐÂY
 	cam->SetCamPos(cx, cy);
 
-	// 4. BỨC TƯỜNG VÔ HÌNH CHẶN PEACH
+	//block player in camera
 	if (player->GetX() < cx)
 	{
 		player->SetPosition(cx, player->GetY());
@@ -179,7 +185,6 @@ void CLevelScene::Render()
 
 		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
 
-		// ÁP DỤNG BỘ LỌC POINT SAU KHI BEGIN ĐỂ ĐÈ LÊN MẶC ĐỊNH CỦA DX10
 		ID3D10SamplerState* pPointSampler = game->GetPointSamplerState();
 		pD3DDevice->PSSetSamplers(0, 1, &pPointSampler);
 
@@ -187,6 +192,11 @@ void CLevelScene::Render()
 
 		if (gameMap != NULL) gameMap->Render(cam);
 		objManager->Render(cam);
+
+		if (player != NULL && !player->IsDeleted() && player->GetState() == CPeach::STATE_DIE)
+		{
+			player->Render(cam);
+		}
 
 		spriteHandler->End();
 		pSwapChain->Present(0, 0);

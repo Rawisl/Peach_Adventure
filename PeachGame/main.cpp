@@ -119,10 +119,11 @@ int GameRun()
 		{
 			frameStart = now;
 
-			// Giao toàn bộ quyền sinh sát cho SceneManager
+			//SceneManager handle all the scenes here
 			CSceneManager::GetInstance()->Update((DWORD)dt);
 			CGame::GetInstance()->ProcessKeyboard();
 			CSceneManager::GetInstance()->Render();
+			DebugOutTitle(L"FPS: %d", 1000 / dt);
 		}
 		else
 		{

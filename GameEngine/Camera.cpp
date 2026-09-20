@@ -13,7 +13,7 @@ CCamera::CCamera()
 	focus_x = -1.0f;
 	focus_y = -1.0f;
 
-	// Khởi tạo các giá trị ma trận
+	//init matrix value
 	zoom = 1.0f;
 	rotation = 0.0f;
 	needUpdate = true;
