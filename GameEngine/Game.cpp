@@ -1,9 +1,9 @@
 ﻿#include"pch.h"
 #include "debug.h"
 #include "Game.h"
+#include "FontManager.h"
+
 CGame* CGame::__instance = NULL;
-
-
 
 /* Initialize DirectX 10 swap chain, double buffering, and bind it to the window handle */
 bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
@@ -238,11 +238,15 @@ LPTEXTURE CGame::LoadTexture(LPCWSTR filePath, int ResourceID)
 
 CGame::~CGame()
 {
-	if (pD3DDevice) pD3DDevice->Release();
-	if (pSwapChain) pSwapChain->Release();
-	if (pRenderTargetView) pRenderTargetView->Release();
-	if (pBlendStateAlpha) pBlendStateAlpha->Release();
-	if (spriteObject) spriteObject->Release();
+	CFontManager::GetInstance()->Clear();
+	if (pD3DDevice) pD3DDevice->ClearState();
+
+	if (pPointSamplerState) { pPointSamplerState->Release(); pPointSamplerState = NULL; }
+	if (pBlendStateAlpha) { pBlendStateAlpha->Release(); pBlendStateAlpha = NULL; }
+	if (spriteObject) { spriteObject->Release(); spriteObject = NULL; }
+	if (pRenderTargetView) { pRenderTargetView->Release(); pRenderTargetView = NULL; }
+	if (pSwapChain) { pSwapChain->Release(); pSwapChain = NULL; }
+	if (pD3DDevice) { pD3DDevice->Release(); pD3DDevice = NULL; }
 }
 
 CGame* CGame::GetInstance()

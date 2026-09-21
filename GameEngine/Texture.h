@@ -27,6 +27,9 @@ public:
 		if (_rsview != NULL) this->_rsview->Release();
 		if (_tex != NULL) this->_tex->Release();
 	}
+
+	CTexture(const CTexture&) = delete;
+	CTexture& operator=(const CTexture&) = delete;
 };
 
 typedef CTexture* LPTEXTURE;

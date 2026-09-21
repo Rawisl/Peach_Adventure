@@ -30,4 +30,5 @@ public:
 
 	void Update(DWORD dt);
 	void Render();
+	void Shutdown();
 };

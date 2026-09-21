@@ -33,20 +33,28 @@ void CSceneManager::Update(DWORD dt)
 	//safely execute deferred scene transition before processing gameplay logic
 	if (next_scene_id != -1)
 	{
-		DebugOut(L"[INFO] Executing deferred scene switch to %d\n", next_scene_id);
-
-		if (current_scene != -1 && scenes.find(current_scene) != scenes.end())
+		auto it = scenes.find(next_scene_id);
+		if (it == scenes.end())
 		{
-			scenes[current_scene]->Unload();
+			DebugOut(L"[ERROR] Scene %d not found\n", next_scene_id);
+			next_scene_id = -1;
 		}
+		else
+		{
+			DebugOut(L"[INFO] Executing deferred scene switch to %d\n", next_scene_id);
 
-		current_scene = next_scene_id;
-		LPSCENE s = scenes[current_scene];
+			//drop the key handler before the scene that owns it is unloaded
+			CGame::GetInstance()->SetKeyHandler(NULL);
 
-		s->Load();
-		CGame::GetInstance()->SetKeyHandler(s->GetKeyEventHandler());
+			LPSCENE old = GetCurrentScene();
+			if (old != NULL) old->Unload();
 
-		next_scene_id = -1;
+			current_scene = next_scene_id;
+			next_scene_id = -1;
+
+			it->second->Load();
+			CGame::GetInstance()->SetKeyHandler(it->second->GetKeyEventHandler());
+		}
 	}
 
 	LPSCENE s = GetCurrentScene();
@@ -57,4 +65,15 @@ void CSceneManager::Render()
 {
 	LPSCENE s = GetCurrentScene();
 	if (s != NULL) s->Render();
+}
+
+void CSceneManager::Shutdown()
+{
+	LPSCENE s = GetCurrentScene();
+	if (s != NULL) s->Unload();
+	current_scene = -1;
+	next_scene_id = -1;
+
+	for (auto& kv : scenes) delete kv.second;
+	scenes.clear();
 }

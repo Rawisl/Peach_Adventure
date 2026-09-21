@@ -2,6 +2,7 @@
 #include "LevelScene.h"
 #include "Textures.h"
 #include "GameSprites.h"
+#include "UILayer.h"
 #include "Animations.h"
 #include "Game.h"
 #include "Camera.h"
@@ -108,6 +109,11 @@ void CLevelScene::Load()
 
 	this->keyHandler = new CLevelSceneKeyHandler(this);
 
+	//UI: base creates the layer, derived world fills it
+	ui = std::make_unique<CUILayer>();
+	CUILayer::SetCurrent(ui.get());
+	LoadUI();
+
 	DebugOut((wchar_t*)L"[INFO] Scene Loaded Successfully.\n");
 }
 
@@ -116,6 +122,13 @@ void CLevelScene::Update(DWORD dt)
 	CCamera* cam = CCamera::GetInstance();
 	int screenWidth = CGame::GetInstance()->GetBackBufferWidth();
 	int screenHeight = CGame::GetInstance()->GetBackBufferHeight();
+
+	//ui first: it must keep running when the early returns below are hit
+	if (ui)
+	{
+		UpdateUI(dt);
+		ui->Update(dt);
+	}
 
 	//update objects's physic
 	objManager->Update(dt, cam, gameMap);
@@ -181,11 +194,16 @@ void CLevelScene::Render()
 	{
 		FLOAT NewBlendFactor[4] = { 0,0,0,0 };
 		pD3DDevice->OMSetBlendState(game->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
+
+		//bake every dirty text BEFORE any Begin: baking swaps render target and viewport
+		if (ui) ui->Prepare();
+
 		pD3DDevice->ClearRenderTargetView(pRenderTargetView, BACKGROUND_COLOR);
 
-		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
-
 		ID3D10SamplerState* pPointSampler = game->GetPointSamplerState();
+
+		//world batch: sorted by texture for fewer state changes
+		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
 		pD3DDevice->PSSetSamplers(0, 1, &pPointSampler);
 
 		CCamera* cam = CCamera::GetInstance();
@@ -199,6 +217,16 @@ void CLevelScene::Render()
 		}
 
 		spriteHandler->End();
+
+		//ui batch: no sorting, drawn in submission order, on top of the world
+		if (ui)
+		{
+			spriteHandler->Begin(0);
+			pD3DDevice->PSSetSamplers(0, 1, &pPointSampler);
+			ui->Draw(game->GetBackBufferWidth());
+			spriteHandler->End();
+		}
+
 		pSwapChain->Present(0, 0);
 	}
 }
@@ -206,6 +234,10 @@ void CLevelScene::Render()
 void CLevelScene::Unload()
 {
 	DebugOut(L"[INFO] Scene %d unloaded!\n", this->id);
+
+	//frees every text and widget, and clears CUILayer::Current()
+	ui.reset();
+
 	if (gameMap != NULL) delete gameMap;
 	gameMap = NULL;
 
