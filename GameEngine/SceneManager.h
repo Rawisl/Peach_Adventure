@@ -30,5 +30,7 @@ public:
 
 	void Update(DWORD dt);
 	void Render();
+
+	// Unloads the current scene, deletes all registered scenes, and resets transition state.
 	void Shutdown();
 };

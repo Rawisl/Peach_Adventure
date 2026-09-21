@@ -32,9 +32,15 @@ class CFontManager
 public:
 	static CFontManager* GetInstance();
 
+	// Returns a manager-owned cached font, or NULL if Direct3D cannot create it.
+	// The returned pointer is invalidated by Clear().
 	ID3DX10Font* Get(const std::wstring& face, int size, int weight = FW_NORMAL, bool italic = false);
+
+	// Return manager-owned baking resources, or NULL if Direct3D cannot create them.
+	// The returned pointers are invalidated by Clear().
 	ID3DX10Sprite* GetBakeHandler();
 	ID3D10BlendState* GetBakeBlend();
 
+	// Releases all cached fonts and baking resources.
 	void Clear();
 };

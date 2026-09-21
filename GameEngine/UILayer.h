@@ -52,30 +52,30 @@ public:
 	CUILayer(const CUILayer&) = delete;
 	CUILayer& operator=(const CUILayer&) = delete;
 
-	// Layer of the running scene, so any class can add text. Always check for NULL:
-	// it is empty between scenes.
+	// Returns the running scene's layer, or NULL between scenes.
 	static CUILayer* Current() { return current; }
 	static void SetCurrent(CUILayer* l) { current = l; }
 
-	// Named text. Adding an existing name replaces it.
-	// Do NOT store the returned pointer across frames: Remove/Clear/replace invalidates it.
-	// Call Get(name) again when needed.
+	// Adds named screen-space text, replacing an item with the same name.
+	// Returns NULL for an empty name. Remove, Clear, or replacement invalidates the returned pointer.
 	CTextSprite* Add(const std::string& name, const std::wstring& text, const TextStyle& style,
 		float x, float y, UIAnchor anchor = UIAnchor::TOP_LEFT);
 
-	// Fire-and-forget text that removes itself after ttlMs (damage numbers, notifications).
+	// Adds text that removes itself after ttlMs; non-positive lifetimes are ignored.
 	void AddTemp(const std::wstring& text, const TextStyle& style, float x, float y,
 		int ttlMs, UISpace space = UISpace::SCREEN);
 
+	// Returns the named text, or NULL when the name is empty or not found.
 	CTextSprite* Get(const std::string& name);
 	void SetVisible(const std::string& name, bool visible);
 	void SetPosition(const std::string& name, float x, float y);
 	void Remove(const std::string& name);
 
+	// Transfers ownership to the layer and returns a pointer valid until Clear or destruction.
 	IUIElement* AddWidget(std::unique_ptr<IUIElement> widget);
 	void Clear();
 
 	void Update(DWORD dt);              // expire temp texts, update widgets
-	void Prepare();                     // bake everything dirty. MUST be outside Begin/End
-	void Draw(int screenWidth);         // draw only, no GPU state changes
+	void Prepare();                     // prepare texts and widgets outside sprite Begin/End
+	void Draw(int screenWidth);         // submit visible texts in item order, then widgets, inside the UI batch
 };

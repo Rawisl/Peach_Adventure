@@ -14,6 +14,8 @@ protected:
 public:
 	CTexture();
 
+	// Takes ownership of non-NULL COM pointers and reads dimensions when both are valid.
+	// Dimensions remain -1 if either pointer is NULL.
 	CTexture(ID3D10Texture2D* tex, ID3D10ShaderResourceView* rsview);
 
 	ID3D10ShaderResourceView* getShaderResourceView() { return this->_rsview; }
