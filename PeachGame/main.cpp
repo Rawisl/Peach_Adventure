@@ -24,19 +24,12 @@ LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	{
 	case WM_DESTROY:
 		PostQuitMessage(0);
-		break;
+		return 0;
 	case WM_KEYDOWN:
-		switch (wParam)
-		{
-		case VK_ESCAPE:
-			PostQuitMessage(0);
-			break;
-		default:
-			break;
-		}
-	default:
-		return DefWindowProc(hWnd, message, wParam, lParam);
+		if (wParam == VK_ESCAPE) { PostQuitMessage(0); return 0; }
+		break;
 	}
+	return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
 HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int ScreenHeight)
@@ -115,13 +108,17 @@ int GameRun()
 
 	while (!done)
 	{
-		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+		while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
 		{
-			if (msg.message == WM_QUIT) done = 1;
-
+			if (msg.message == WM_QUIT)
+			{
+				done = 1;
+				break;
+			}
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
+		if (done) break;
 
 		QueryPerformanceCounter(&timeNow);
 		LONGLONG dtTicks = timeNow.QuadPart - timeStart.QuadPart;
@@ -168,7 +165,7 @@ int WINAPI WinMain(
 	if (hWnd == 0) return 0;
 
 	CGame* game = CGame::GetInstance();
-	game->Init(hWnd, hInstance);
+	if (!game->Init(hWnd, hInstance)) return 0;
 
 	// Truyền NULL vì SceneManager sẽ tự động đắp KeyHandler của Scene vào sau
 	game->InitKeyboard(NULL);
@@ -181,6 +178,9 @@ int WINAPI WinMain(
 	sceneManager->SwitchScene(1);
 
 	GameRun();
+
+	CSceneManager::GetInstance()->Shutdown();
+	delete CGame::GetInstance();
 
 	return 0;
 }

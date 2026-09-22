@@ -3,6 +3,11 @@
 
 class CWorld1_1 : public CLevelScene
 {
+private:
+	DWORD elapsedMs = 0;
+protected:
+	void LoadUI() override;
+	void UpdateUI(DWORD dt) override;
 public:
 	CWorld1_1(int id, LPCWSTR filePath);
 };
