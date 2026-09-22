@@ -110,15 +110,15 @@ int GameRun()
 	{
 		while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
 		{
-			if (msg.message == WM_QUIT) 
+			if (msg.message == WM_QUIT)
 			{
 				done = 1;
-				continue;
+				break;
 			}
-
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
+		if (done) break;
 
 		QueryPerformanceCounter(&timeNow);
 		LONGLONG dtTicks = timeNow.QuadPart - timeStart.QuadPart;
@@ -127,7 +127,7 @@ int GameRun()
 		{
 			//reverse ticks into mili-secs
 			DWORD dt = (DWORD)((dtTicks * 1000) / timeFreq.QuadPart);
-			timeStart.QuadPart += ticksPerFrame;
+			timeStart = timeNow;
 
 			CSceneManager::GetInstance()->Update(dt);
 			CGame::GetInstance()->ProcessKeyboard();

@@ -59,8 +59,6 @@ ID3D10BlendState* CFontManager::GetBakeBlend()
 {
 	if (bakeBlend == NULL)
 	{
-		// color: normal alpha blend. alpha: accumulate coverage (src + dst * (1 - src)),
-		// so the baked texture ends up with correct straight alpha.
 		D3D10_BLEND_DESC bd;
 		ZeroMemory(&bd, sizeof(bd));
 		bd.BlendEnable[0] = TRUE;
