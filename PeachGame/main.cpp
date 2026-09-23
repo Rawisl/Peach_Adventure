@@ -8,6 +8,8 @@
 #include "Debug.h"
 #include "resource.h"
 #include "SceneManager.h"
+#include "AudioManager.h"
+
 #include "World1_1.h"
 
 #include <mmsystem.h>
@@ -130,6 +132,7 @@ int GameRun()
 			timeStart = timeNow;
 
 			CSceneManager::GetInstance()->Update(dt);
+			CAudioManager::GetInstance()->Update(dt);
 			CGame::GetInstance()->ProcessKeyboard();
 			CSceneManager::GetInstance()->Render();
 
@@ -161,6 +164,8 @@ int WINAPI WinMain(
 	_In_ int nCmdShow
 )
 {
+	srand((unsigned int)time(NULL));   // seed once per process run
+
 	HWND hWnd = CreateGameWindow(hInstance, nCmdShow, WINDOW_WIDTH, WINDOW_HEIGHT);
 	if (hWnd == 0) return 0;
 
@@ -180,6 +185,7 @@ int WINAPI WinMain(
 	GameRun();
 
 	CSceneManager::GetInstance()->Shutdown();
+	CAudioManager::GetInstance()->Clear();
 	delete CGame::GetInstance();
 
 	return 0;

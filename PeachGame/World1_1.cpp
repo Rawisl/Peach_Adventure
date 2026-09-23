@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "World1_1.h"
-
+#include "AudioManager.h"
+#include "resource.h"
 CWorld1_1::CWorld1_1(int id, LPCWSTR filePath) : CLevelScene(id, filePath)
 {
 	//load .json map file
@@ -27,6 +28,13 @@ void CWorld1_1::LoadUI()
 	hud.size = 18;
 	hud.outline = true;
 	ui->Add("time", L"TIME 0", hud, 8.0f, 8.0f);
+}
+
+void CWorld1_1::LoadAudio()
+{
+	CAudioManager* audio = CAudioManager::GetInstance();
+	audio->AddClip("music_world1", L"Resources\\Audio\\bassline-loop.wav", IDR_BASSLINE_LOOP, false);
+	audio->PlayMusic("music_world1", true, 1.0f, 500);
 }
 
 void CWorld1_1::UpdateUI(DWORD dt)

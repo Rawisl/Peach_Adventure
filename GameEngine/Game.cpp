@@ -2,6 +2,7 @@
 #include "debug.h"
 #include "Game.h"
 #include "FontManager.h"
+#include "AudioManager.h"
 
 CGame* CGame::__instance = NULL;
 
@@ -170,6 +171,14 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 
 	DebugOut((wchar_t*)L"[INFO] InitDirectX has been successful\n");
 
+	//load global audio
+	if (!CAudioManager::GetInstance()->Init())
+	{
+		DebugOut(L"[ERROR] Audio init failed, continuing without sound\n");
+	}
+	//TODO: replace global audio resource here and uncomment this code line below
+	//CAudioManager::GetInstance()->AddClip("ui_click", L"Resources\\Audio\\click.wav", IDW_UI_CLICK, true);
+	
 	return true;
 }
 

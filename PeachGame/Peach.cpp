@@ -6,6 +6,7 @@
 #include "PhysicsController.h"
 #include "Debug.h"
 #include <dinput.h>
+#include "AudioManager.h"
 
 CPeach::CPeach(float x, float y, int level) : CDynamicObject(x, y)
 {
@@ -120,17 +121,28 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 
 void CPeach::SetState(int state)
 {
+	if (this->state == STATE_DIE) return;
+
+	int oldState = this->state;
+
 	switch (state)
 	{
 	case STATE_JUMPING:
 		if (isOnGround) {
 			vy = (abs(vx) > PEACH_WALKING_SPEED) ? -PEACH_JUMP_RUN_SPEED_Y : -PEACH_JUMP_SPEED_Y;
 			isOnGround = false;
+			CAudioManager::GetInstance()->PlaySFX("jump");
 		}
 		break;
 	case STATE_DIE:
 		vy = -PEACH_JUMP_SPEED_Y;
 		vx = ax = 0.0f;
+		CAudioManager::GetInstance()->PlaySFX("die");
+		break;
+
+	case STATE_SKIDDING:
+		if (oldState != STATE_SKIDDING)
+			CAudioManager::GetInstance()->PlaySFX("skid");
 		break;
 	}
 	CGameObject::SetState(state);
@@ -214,12 +226,22 @@ void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom
 
 void CPeach::OnKeyDown(int KeyCode)
 {
+	if (state == STATE_DIE || state == STATE_TRANSFORMING)
+		return;
+
 	if (KeyCode == DIK_S || KeyCode == DIK_UPARROW)
 		SetState(STATE_JUMPING);
+
+	//test playbank
+	//if (KeyCode == DIK_F)
+	//	CAudioManager::GetInstance()->PlayBank("kick");
 }
 
 void CPeach::OnKeyUp(int KeyCode)
 {
+	if (state == STATE_DIE || state == STATE_TRANSFORMING) 
+		return;
+
 	if (KeyCode == DIK_S || KeyCode == DIK_UPARROW)
 		if (vy < 0) vy = vy / 2.0f;
 }
@@ -239,6 +261,7 @@ void CPeach::OnCollisionWith(CCollisionEvent* e)
 		{
 			vy = -PEACH_JUMP_SPEED_Y;
 			e->obj->TakeDamage(this);
+			CAudioManager::GetInstance()->PlaySFX("stomp");
 		}
 		else if (e->nx != 0 || e->ny > 0)
 		{
