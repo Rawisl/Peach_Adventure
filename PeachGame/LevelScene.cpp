@@ -11,8 +11,10 @@
 #include "Brick.h"
 #include "Goomba.h"
 #include "AssetManager.h"
+#include "AudioManager.h"
 #include "Collision.h"
-#include <cmath> 
+#include <cmath>
+#include "resource.h"
 
 #define ID_TEX_MAP "tex_map"
 #define BACKGROUND_COLOR D3DXCOLOR(235.0f/255.0f, 143.0f/255.0f, 201.0f/255.0f, 1.0f)
@@ -109,10 +111,29 @@ void CLevelScene::Load()
 
 	this->keyHandler = new CLevelSceneKeyHandler(this);
 
+	//load common audio of all levelscenes
+	CAudioManager* audio = CAudioManager::GetInstance();
+	audio->AddClip("kick1", L"Resources\\Audio\\kick1.wav", IDR_KICK1, false);
+	audio->AddClip("kick2", L"Resources\\Audio\\kick2.wav", IDR_KICK2, false);
+	audio->AddClip("kick3", L"Resources\\Audio\\kick3.wav", IDR_KICK3, false);
+	audio->AddClip("kick4", L"Resources\\Audio\\kick4.wav", IDR_KICK4, false);
+	audio->AddClip("kick5", L"Resources\\Audio\\kick5.wav", IDR_KICK5, false);
+	audio->AddClip("kick6", L"Resources\\Audio\\kick6.wav", IDR_KICK6, false);
+	audio->AddClip("kick7", L"Resources\\Audio\\kick7.wav", IDR_KICK7, false);
+	audio->AddClip("kick8", L"Resources\\Audio\\kick8.wav", IDR_KICK8, false);
+	audio->AddClipsToBank("kick", { "kick1", "kick2", "kick3", "kick4", "kick5", "kick6", "kick7", "kick8" });
+
+	audio->AddClip("jump", L"Resources\\Audio\\Jump.wav", IDR_JUMP, false);
+	audio->AddClip("die", L"Resources\\Audio\\Die.wav", IDR_DIE, false);	//TODO: Replace this low-quality audio later
+	audio->AddClip("stomp", L"Resources\\Audio\\Stomp.wav", IDR_STOMP, false);
+	audio->AddClip("skid", L"Resources\\Audio\\Skid.wav", IDR_SKID, false);
+
 	//UI: base creates the layer, derived world fills it
 	ui = std::make_unique<CUILayer>();
 	CUILayer::SetCurrent(ui.get());
 	LoadUI();
+
+	LoadAudio();
 
 	DebugOut((wchar_t*)L"[INFO] Scene Loaded Successfully.\n");
 }
@@ -235,9 +256,8 @@ void CLevelScene::Unload()
 {
 	DebugOut(L"[INFO] Scene %d unloaded!\n", this->id);
 
-	//frees every text and widget, and clears CUILayer::Current()
 	ui.reset();
-
+	CAudioManager::GetInstance()->ClearSceneAudio();
 	if (gameMap != NULL) delete gameMap;
 	gameMap = NULL;
 

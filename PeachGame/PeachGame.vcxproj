@@ -139,7 +139,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d10.lib;d3dx10.lib;dinput8.lib;dxguid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d10.lib;d3dx10.lib;dinput8.lib;dxguid.lib;xaudio2.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -155,7 +155,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d10.lib;d3dx10.lib;dinput8.lib;dxguid.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d10.lib;d3dx10.lib;dinput8.lib;dxguid.lib;xaudio2.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -189,6 +189,7 @@
     <Image Include="Resources\Icon\Peach_Head.png" />
     <Image Include="Resources\Mario\Big_Mario_Idle.png" />
     <Image Include="Resources\Peach\Peach_Idle.png" />
+    <Image Include="Resources\Peach\Princess_Peach.png" />
     <Image Include="Resources\TileSet\super-tilesets.png" />
   </ItemGroup>
   <ItemGroup>
@@ -201,6 +202,21 @@
     <ProjectReference Include="..\GameEngine\GameEngine.vcxproj">
       <Project>{302f51c5-6e98-4744-9660-7bc63aab209f}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Media Include="Resources\Audio\bassline-loop.wav" />
+    <Media Include="Resources\Audio\Die.wav" />
+    <Media Include="Resources\Audio\Jump.wav" />
+    <Media Include="Resources\Audio\kick1.wav" />
+    <Media Include="Resources\Audio\kick2.wav" />
+    <Media Include="Resources\Audio\kick3.wav" />
+    <Media Include="Resources\Audio\kick4.wav" />
+    <Media Include="Resources\Audio\kick5.wav" />
+    <Media Include="Resources\Audio\kick6.wav" />
+    <Media Include="Resources\Audio\kick7.wav" />
+    <Media Include="Resources\Audio\kick8.wav" />
+    <Media Include="Resources\Audio\Skid.wav" />
+    <Media Include="Resources\Audio\Stomp.wav" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
