@@ -258,6 +258,13 @@ void CLevelScene::Unload()
 
 	ui.reset();
 	CAudioManager::GetInstance()->ClearSceneAudio();
+
+	if (keyHandler != NULL)
+	{
+		delete keyHandler;
+		keyHandler = NULL;
+	}
+
 	if (gameMap != NULL) delete gameMap;
 	gameMap = NULL;
 

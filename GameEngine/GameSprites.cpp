@@ -15,13 +15,25 @@ CSprites* CSprites::GetInstance()
 
 void CSprites::Add(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
+	if (sprites.find(id) != sprites.end())
+	{
+		DebugOut(L"[ERROR] Sprite Id %d was used, please change id!\n", id);
+		return;
+	}
+
 	LPSPRITE s = new CGameSprite(id, left, top, right, bottom, tex);
 	sprites[id] = s;
 }
 
 LPSPRITE CSprites::Get(int id)
 {
-	return sprites[id];
+	auto it = sprites.find(id);
+	if (it == sprites.end())
+	{
+		DebugOut(L"[ERROR] Sprite Id %d not found!\n", id);
+		return NULL;
+	}
+	return it->second;
 }
 
 void CSprites::Clear()
