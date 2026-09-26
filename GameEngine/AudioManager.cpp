@@ -464,6 +464,9 @@ void CAudioManager::Update(DWORD dt)
 	}
 }
 
+// Stops all SFX and music, including playback of global clips, and frees scene clips.
+// Removes bank entries whose ids exist only in the scene cache; keeps the banks
+// themselves, global clips, and the audio engine available for further playback.
 void CAudioManager::ClearSceneAudio()
 {
 	for (auto& kv : activeSfx) kv.voice->DestroyVoice();
@@ -487,6 +490,8 @@ void CAudioManager::ClearSceneAudio()
 	sceneClips.clear();
 }
 
+// Shuts down audio playback and releases all voices, banks, clips, and the audio engine.
+// Also calls CoUninitialize on the calling thread. Init() is needed before playing again.
 void CAudioManager::Clear()
 {
 	if (xaudio)
