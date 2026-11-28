@@ -252,12 +252,22 @@ void CLevelScene::Render()
 	}
 }
 
+// Releases the level's UI, input handler, map, and objects, including the player.
+// Stops all SFX and music, clears scene audio, and clears the shared sprite,
+// animation, and texture caches. Callers must stop using the released resources.
 void CLevelScene::Unload()
 {
 	DebugOut(L"[INFO] Scene %d unloaded!\n", this->id);
 
 	ui.reset();
 	CAudioManager::GetInstance()->ClearSceneAudio();
+
+	if (keyHandler != NULL)
+	{
+		delete keyHandler;
+		keyHandler = NULL;
+	}
+
 	if (gameMap != NULL) delete gameMap;
 	gameMap = NULL;
 

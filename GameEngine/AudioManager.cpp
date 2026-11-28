@@ -464,12 +464,20 @@ void CAudioManager::Update(DWORD dt)
 	}
 }
 
+// Stops all SFX and music, including playback of global clips, and frees scene clips.
+// Removes bank entries whose ids exist only in the scene cache; keeps the banks
+// themselves, global clips, and the audio engine available for further playback.
 void CAudioManager::ClearSceneAudio()
 {
 	for (auto& kv : activeSfx) kv.voice->DestroyVoice();
 	activeSfx.clear();
 
-	// drop bank entries that only exist in the scene cache; entries that also resolve against globalClips are left alone
+	// music/musicNext may be reading a clip that lives in sceneClips (level-specific
+	// background track). Stop them BEFORE the clip data is freed below, or the audio
+	// thread reads freed memory on its next buffer callback.
+	DestroyMusicVoice(music);
+	DestroyMusicVoice(musicNext);
+
 	for (auto& kv : banks)
 	{
 		auto& list = kv.second;
@@ -482,8 +490,15 @@ void CAudioManager::ClearSceneAudio()
 	sceneClips.clear();
 }
 
+// Shuts down audio playback and releases all voices, banks, clips, and the audio engine.
+// Also calls CoUninitialize on the calling thread. Init() is needed before playing again.
 void CAudioManager::Clear()
 {
+	if (xaudio)
+	{
+		// stop the audio thread from processing any voice before destroying voices
+		xaudio->StopEngine();
+	}
 	for (auto& kv : activeSfx) kv.voice->DestroyVoice();
 	activeSfx.clear();
 

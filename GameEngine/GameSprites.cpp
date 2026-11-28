@@ -13,15 +13,32 @@ CSprites* CSprites::GetInstance()
 	return __instance;
 }
 
+// Registers a sprite using texture bounds in pixels; right and bottom are exclusive.
+// For a new id, tex must be non-NULL and remain valid while the sprite is used.
+// An existing id is left unchanged. Allocation failures propagate to the caller.
 void CSprites::Add(int id, int left, int top, int right, int bottom, LPTEXTURE tex)
 {
+	if (sprites.find(id) != sprites.end())
+	{
+		DebugOut(L"[ERROR] Sprite Id %d was used, please change id!\n", id);
+		return;
+	}
+
 	LPSPRITE s = new CGameSprite(id, left, top, right, bottom, tex);
 	sprites[id] = s;
 }
 
+// Returns the stored sprite, owned by this collection and valid until Clear().
+// Returns NULL for an unknown id without adding an entry.
 LPSPRITE CSprites::Get(int id)
 {
-	return sprites[id];
+	auto it = sprites.find(id);
+	if (it == sprites.end())
+	{
+		DebugOut(L"[ERROR] Sprite Id %d not found!\n", id);
+		return NULL;
+	}
+	return it->second;
 }
 
 void CSprites::Clear()
