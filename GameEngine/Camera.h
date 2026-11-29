@@ -29,6 +29,9 @@ private:
 public:
 	CCamera();
 
+	//back to the initial state so a reloaded scene does not inherit the previous camera
+	void Reset();
+
 	void SetCamPos(float x, float y) { cam_x = x; cam_y = y; needUpdate = true; }
 	float GetCamX() { return cam_x; }
 	float GetCamY() { return cam_y; }

@@ -6,6 +6,7 @@
 #include "Animations.h"
 #include "Game.h"
 #include "Camera.h"
+#include "SceneManager.h"
 #include "Debug.h"
 #include "LevelSceneKeyHandler.h"
 #include "Brick.h"
@@ -27,7 +28,7 @@ CLevelScene::CLevelScene(int id, LPCWSTR filePath) : CScene(id, filePath)
 {
 	player = NULL;
 	gameMap = NULL;
-	objManager = new CObjectManager();
+	objManager = NULL;	//created in Load, destroyed in Unload, so the scene can be loaded again
 	texBaseId = 2000;
 	mapFilePath = "";
 }
@@ -36,6 +37,10 @@ void CLevelScene::Load()
 {
 	CTextures* textures = CTextures::GetInstance();
 	CSprites* sprites = CSprites::GetInstance();
+
+	if (objManager != NULL) delete objManager;
+	objManager = new CObjectManager();
+	CCamera::GetInstance()->Reset();
 
 	//load global resource
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Peach\\peach_data.json");
@@ -155,13 +160,19 @@ void CLevelScene::Update(DWORD dt)
 	objManager->Update(dt, cam, gameMap);
 	if (player == NULL || player->IsDeleted()) return;
 
+	//the zones never despawn the player, so a fall below the map has to be turned into a death here
+	if (gameMap != NULL && player->GetState() != CPeach::STATE_DIE && player->GetY() > (float)gameMap->GetMapHeight())
+	{
+		player->SetState(CPeach::STATE_DIE);
+	}
+
 	if (player->GetState() == CPeach::STATE_DIE)
 	{
 		float cy = cam->GetCamY();
 		if (player->GetY() > cy + screenHeight + 50.0f)
 		{
-			// TODO: Reload Game / Reset Scene tại đây thay vì Delete() object
-			// Ví dụ: CGame::GetInstance()->InitiateSwitchScene(...)
+			//fell out of view after the death hop: restart the level
+			CSceneManager::GetInstance()->ReloadCurrent();
 		}
 		return;
 	}
