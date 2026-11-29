@@ -14,6 +14,7 @@
 #define PEACH_JUMP_SPEED_Y		0.5f
 #define PEACH_JUMP_RUN_SPEED_Y	0.6f
 #define PEACH_GRAVITY			0.002f
+#define PEACH_MAX_FALL_SPEED	0.7f	//terminal velocity: keeps a long fall from skipping past tiles
 
 //BOUNDING BOX SIZE
 #define PEACH_BBOX_WIDTH_SMALL	13.0f

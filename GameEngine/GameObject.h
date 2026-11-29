@@ -59,8 +59,6 @@ public:
 	//physics
 	virtual void SetSpeed(float vx, float vy) {}
 	virtual void GetSpeed(float& vx, float& vy) { vx = 0.0f; vy = 0.0f; }
-	virtual float GetDx() { return 0.0f; }
-	virtual float GetDy() { return 0.0f; }
 	virtual int GetNx() { return 1; }
 	virtual void SetNx(int nx) {}
 	virtual int IsBlocking() { return 1; }

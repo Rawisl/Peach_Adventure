@@ -95,7 +95,9 @@ void CObjectManager::Update(DWORD dt, CCamera* cam, CMap* gameMap)
 		//get nearby static objects (bricks/ground) from the Grid
 		if (grid != NULL)
 		{	
-			grid->GetObjectsInSweptArea(l, t, r, b, dynObj->GetDx(), dynObj->GetDy(), coObjectsForThisFrame);
+			float vx, vy;
+				dynObj->GetSpeed(vx, vy); //displacement from current velocity, not a cached member that can go stale
+				grid->GetObjectsInSweptArea(l, t, r, b, vx * dt, vy * dt, coObjectsForThisFrame);
 		}
 
 		//add other moving objects (monsters/player) to the list

@@ -25,14 +25,16 @@ std::string CResourceManager::GetTextData(const std::string& filePath, int resou
 		buffer << f.rdbuf();
 		return buffer.str();
 	}
-	DebugOut(L"[WARNING] Failed to load JSON from disk: %s. Falling back to embedded Resource ID: %d\n");
+	DebugOut(L"[WARNING] Failed to load JSON from disk: %s. Falling back to embedded Resource ID: %d\n",
+		std::wstring(filePath.begin(), filePath.end()).c_str(), resourceId);
 #endif
 
 	//load data embedded within the .exe binary (RT_RCDATA) to prevent tampering and optimize load times
 	HRSRC hResInfo = FindResourceW(GetModuleHandle(NULL), MAKEINTRESOURCEW(resourceId), RT_RCDATA);
 	if (!hResInfo)
 	{
-		DebugOut(L"[ERROR] Embedded Resource ID %d not found in executable.\n");
+		DebugOut(L"[ERROR] Embedded Resource ID %d not found in executable (%s).\n",
+			resourceId, std::wstring(filePath.begin(), filePath.end()).c_str());
 		return "";
 	}
 

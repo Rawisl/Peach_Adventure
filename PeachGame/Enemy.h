@@ -17,6 +17,9 @@ public:
 
 	virtual int IsBlocking() override { return 0; } //enemies don't block player's way
 
+	//false once the enemy can no longer hurt the player (e.g. squashed): Peach checks this instead of enemy-specific states
+	virtual bool IsHarmful() { return true; }
+
 	//enemies must implement their own death logic
 	virtual void TakeDamage(CGameObject* source) override = 0;
 

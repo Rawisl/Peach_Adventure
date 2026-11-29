@@ -9,8 +9,6 @@ class CDynamicObject : public CGameObject
 protected:
 	float vx;
 	float vy;
-	float dx;
-	float dy;
 	DWORD dt;
 	int nx;	//1 = right, -1 = left
 
@@ -19,9 +17,6 @@ public:
 
 	virtual void SetSpeed(float vx, float vy) override { this->vx = vx; this->vy = vy; }
 	virtual void GetSpeed(float& vx, float& vy) override { vx = this->vx; vy = this->vy; }
-
-	virtual float GetDx() override { return dx; }
-	virtual float GetDy() override { return dy; }
 
 	virtual int GetNx() override { return nx; }
 	virtual void SetNx(int nx) override { this->nx = nx; }
