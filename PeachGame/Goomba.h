@@ -3,6 +3,7 @@
 
 #define GOOMBA_WALKING_SPEED 0.05f
 #define GOOMBA_GRAVITY 0.002f
+#define GOOMBA_MAX_FALL_SPEED 0.7f
 
 #define GOOMBA_BBOX_WIDTH 16.0f
 #define GOOMBA_BBOX_HEIGHT 16.0f
@@ -24,4 +25,5 @@ public:
 	virtual void SetState(int state) override;
 
 	virtual void TakeDamage(CGameObject* source) override;
+	virtual bool IsHarmful() override { return state != GOOMBA_STATE_DIE; }
 };

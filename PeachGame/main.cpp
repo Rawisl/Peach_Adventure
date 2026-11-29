@@ -1,6 +1,5 @@
 ﻿/*Tìm hiểu về tác dụng của double buffering: https://www.youtube.com/watch?v=DIh3KlG99LY */
 #include <Windows.h>
-#include "EngineTest.h"
 #include <d3d10.h>
 #include <d3dx10.h>
 
@@ -93,18 +92,30 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	return hWnd;
 }
 
+/*
+	Fixed timestep: gameplay/physics always advance in FIXED_STEP_MS slices, so a jump or a collision
+	gives the same result at any frame rate. Real elapsed time goes into an accumulator and is spent
+	one slice at a time; a hitch is caught up with several slices (capped by MAX_DT_MS to avoid a
+	"spiral of death"). Rendering happens once per loop pass, after the slices.
+*/
 int GameRun()
 {
 	MSG msg;
 	int done = 0;
 
 	LARGE_INTEGER timeFreq;
-	LARGE_INTEGER timeStart;
+	LARGE_INTEGER timeLast;
 	LARGE_INTEGER timeNow;
 	QueryPerformanceFrequency(&timeFreq);
-	QueryPerformanceCounter(&timeStart);
+	QueryPerformanceCounter(&timeLast);
 
-	LONGLONG ticksPerFrame = timeFreq.QuadPart / MAX_FRAME_RATE;
+	const LONGLONG stepTicks = timeFreq.QuadPart * FIXED_STEP_MS / 1000;
+	const LONGLONG maxAccTicks = timeFreq.QuadPart * MAX_DT_MS / 1000;
+	LONGLONG accTicks = 0;
+
+	//FPS counter for the window title
+	LONGLONG fpsWindowStart = timeLast.QuadPart;
+	int fpsFrames = 0;
 
 	timeBeginPeriod(1);
 
@@ -123,33 +134,36 @@ int GameRun()
 		if (done) break;
 
 		QueryPerformanceCounter(&timeNow);
-		LONGLONG dtTicks = timeNow.QuadPart - timeStart.QuadPart;
+		accTicks += timeNow.QuadPart - timeLast.QuadPart;
+		timeLast = timeNow;
+		if (accTicks > maxAccTicks) accTicks = maxAccTicks;
 
-		if (dtTicks >= ticksPerFrame)
+		if (accTicks >= stepTicks)
 		{
-			//reverse ticks into mili-secs
-			DWORD dt = (DWORD)((dtTicks * 1000) / timeFreq.QuadPart);
-			timeStart = timeNow;
-
-			CSceneManager::GetInstance()->Update(dt);
-			CAudioManager::GetInstance()->Update(dt);
+			//input first, so this frame's steps already see it
 			CGame::GetInstance()->ProcessKeyboard();
+
+			while (accTicks >= stepTicks)
+			{
+				CSceneManager::GetInstance()->Update(FIXED_STEP_MS);
+				CAudioManager::GetInstance()->Update(FIXED_STEP_MS);
+				accTicks -= stepTicks;
+			}
+
 			CSceneManager::GetInstance()->Render();
 
-			if (dt > 0)
+			fpsFrames++;
+			if (timeNow.QuadPart - fpsWindowStart >= timeFreq.QuadPart)
 			{
-				DebugOutTitle(L"FPS: %d", 1000 / dt);
+				DebugOutTitle(L"FPS: %d", fpsFrames);
+				fpsFrames = 0;
+				fpsWindowStart = timeNow.QuadPart;
 			}
 		}
 		else
 		{
-			LONGLONG remainingTicks = ticksPerFrame - dtTicks;
-			DWORD remainingMs = (DWORD)((remainingTicks * 1000) / timeFreq.QuadPart);
-
-			if (remainingMs > 0)
-			{
-				Sleep(remainingMs);
-			}
+			DWORD remainingMs = (DWORD)(((stepTicks - accTicks) * 1000) / timeFreq.QuadPart);
+			if (remainingMs > 0) Sleep(remainingMs);
 		}
 	}
 

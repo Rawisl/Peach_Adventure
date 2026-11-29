@@ -36,6 +36,7 @@ void CGoomba::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 	}
 
 	vy += ay * dt;
+	if (vy > GOOMBA_MAX_FALL_SPEED) vy = GOOMBA_MAX_FALL_SPEED;
 	int col_nx = 0, col_ny = 0;
 
 	CPhysicsController::MoveAndBounce(this, dt, coObjects, col_nx, col_ny);

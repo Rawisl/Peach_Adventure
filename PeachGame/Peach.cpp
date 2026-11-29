@@ -7,6 +7,7 @@
 #include "Debug.h"
 #include <dinput.h>
 #include "AudioManager.h"
+#include "Enemy.h"
 
 CPeach::CPeach(float x, float y, int level) : CDynamicObject(x, y)
 {
@@ -42,6 +43,7 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 
 	this->dt = dt;
 	vy += PEACH_GRAVITY * dt;
+	if (vy > PEACH_MAX_FALL_SPEED) vy = PEACH_MAX_FALL_SPEED;
 
 	//smooth skidding logic
 	if (isOnGround && isCrouching && level != LEVEL_SMALL)
@@ -253,8 +255,8 @@ void CPeach::OnCollisionWith(CCollisionEvent* e)
 
 	if (e->obj->GetType() == OBJECT_TYPE_ENEMY)
 	{
-		//check if enemy dead
-		if (e->obj->GetState() == 200) return;
+		//ignore enemies that can no longer hurt us (e.g. already squashed)
+		if (!static_cast<CEnemy*>(e->obj)->IsHarmful()) return;
 
 		//step on enemies's head
 		if (e->ny < 0)

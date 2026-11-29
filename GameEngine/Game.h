@@ -3,7 +3,10 @@
 #include <d3d10.h>
 #include <d3dx10.h>
 #include "Texture.h"
-#define MAX_FRAME_RATE 60
+//gameplay/physics advance in fixed slices of this many ms (see GameRun): same result at any frame rate
+#define FIXED_STEP_MS 16
+//max real time (ms) one loop pass may catch up on after a hitch (drag/alt-tab/breakpoint); stops a spiral of death
+#define MAX_DT_MS 50
 
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
