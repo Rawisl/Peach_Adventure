@@ -62,8 +62,9 @@ private:
 	bool isHoldingRun;
 	bool isCrouching;
 
-	DWORD untouchable_start;
-	DWORD transform_start;
+	//ms left, counted down with dt in Update (0 = inactive)
+	int untouchableTimer;
+	int transformTimer;
 
 	//private func to map peach's anim
 	int GetAnimationId();
@@ -79,7 +80,7 @@ public:
 	virtual int IsBlocking() { return 0; }
 	void SetState(int state);
 	void SetLevel(int l);
-	void StartUntouchable() { untouchable_start = GetTickCount64(); }
+	void StartUntouchable() { untouchableTimer = PEACH_UNTOUCHABLE_TIME; }
 
 	//collision callback
 	void OnCollisionWith(CCollisionEvent* e) override;

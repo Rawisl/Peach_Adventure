@@ -11,6 +11,7 @@
 
 #define GOOMBA_STATE_WALKING 100
 #define GOOMBA_STATE_DIE 200
+#define GOOMBA_DIE_TIME 500	//ms the squashed body stays before removal
 
 #define ID_ANI_GOOMBA_WALKING 10000
 #define ID_ANI_GOOMBA_DIE 20000

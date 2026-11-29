@@ -18,8 +18,8 @@ CPeach::CPeach(float x, float y, int level) : CDynamicObject(x, y)
 	this->target_nx = 0;
 	this->isHoldingRun = false;
 	this->isCrouching = false;
-	this->untouchable_start = 0;
-	this->transform_start = 0;
+	this->untouchableTimer = 0;
+	this->transformTimer = 0;
 	SetType(OBJECT_TYPE_PLAYER);
 }
 
@@ -33,12 +33,23 @@ void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 		return;
 	}
 
-	if (state == STATE_TRANSFORMING) return;
-
-	//TODO: Adjust this after developing peach's level
-	if (untouchable_start > 0 && GetTickCount64() - untouchable_start > PEACH_UNTOUCHABLE_TIME)
+	//timers run on game time (dt), not wall-clock, so they stay in step with the fixed timestep
+	if (untouchableTimer > 0)
 	{
-		untouchable_start = 0;
+		untouchableTimer -= (int)dt;
+		if (untouchableTimer < 0) untouchableTimer = 0;
+	}
+
+	if (state == STATE_TRANSFORMING)
+	{
+		transformTimer -= (int)dt;
+		if (transformTimer <= 0)
+		{
+			//transformation finished: hand control back, normal Update picks the real state next frame
+			transformTimer = 0;
+			CGameObject::SetState(STATE_IDLE);
+		}
+		return;
 	}
 
 	this->dt = dt;
@@ -163,6 +174,7 @@ void CPeach::SetLevel(int l)
 	}
 
 	this->level = l;
+	transformTimer = PEACH_TRANSFORM_TIME;
 	SetState(STATE_TRANSFORMING);
 }
 
@@ -188,7 +200,7 @@ int CPeach::GetAnimationId()
 	//flicking effect when transforming
 	if (state == STATE_TRANSFORMING)
 	{
-		return (GetTickCount64() % 2 == 0) ? 1000 : 1100;
+		return ((transformTimer / 50) % 2 == 0) ? 1000 : 1100;
 	}
 
 	// Offset Level (Small: +0, Big: +100, Fire: +200)
@@ -197,7 +209,7 @@ int CPeach::GetAnimationId()
 
 void CPeach::Render(CCamera* cam)
 {
-	if (untouchable_start > 0 && (GetTickCount64() % 100 < 50)) return;
+	if (untouchableTimer > 0 && ((untouchableTimer / 50) % 2 == 0)) return;
 
 	int aniId = GetAnimationId();
 	LPANIMATION ani = CAnimations::GetInstance()->Get(aniId);
@@ -251,7 +263,7 @@ void CPeach::OnKeyUp(int KeyCode)
 void CPeach::OnCollisionWith(CCollisionEvent* e)
 {
 	if (e->obj->IsDeleted()) return;
-	if (state == STATE_DIE || state == STATE_TRANSFORMING || untouchable_start > 0) return;
+	if (state == STATE_DIE || state == STATE_TRANSFORMING || untouchableTimer > 0) return;
 
 	if (e->obj->GetType() == OBJECT_TYPE_ENEMY)
 	{

@@ -5,14 +5,14 @@ class CEnemy : public CDynamicObject
 {
 protected:
 	float ay; //global gravity for enemies
-	ULONGLONG die_start;
+	int dieTimer;	//ms left before a dying enemy is removed, counted down with dt
 
 public:
 	CEnemy(float x, float y) : CDynamicObject(x, y)
 	{
 		this->objType = OBJECT_TYPE_ENEMY;
 		this->ay = 0.002f;
-		this->die_start = 0;
+		this->dieTimer = 0;
 	}
 
 	virtual int IsBlocking() override { return 0; } //enemies don't block player's way
