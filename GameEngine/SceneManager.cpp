@@ -28,6 +28,12 @@ void CSceneManager::SwitchScene(int scene_id)
 	next_scene_id = scene_id;
 }
 
+void CSceneManager::ReloadCurrent()
+{
+	//SwitchScene ignores the current id on purpose, so a reload sets the target directly
+	if (current_scene != -1) next_scene_id = current_scene;
+}
+
 void CSceneManager::Update(DWORD dt)
 {
 	//safely execute deferred scene transition before processing gameplay logic

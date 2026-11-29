@@ -28,7 +28,8 @@ void CGoomba::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 
 	if (state == GOOMBA_STATE_DIE)
 	{
-		if (GetTickCount64() - die_start > 500)
+		dieTimer -= (int)dt;
+		if (dieTimer <= 0)
 		{
 			Delete();
 		}
@@ -59,7 +60,7 @@ void CGoomba::SetState(int state)
 	switch (state)
 	{
 	case GOOMBA_STATE_DIE:
-		die_start = GetTickCount64();
+		dieTimer = GOOMBA_DIE_TIME;
 		vx = 0;
 		vy = 0;
 		ay = 0;

@@ -27,6 +27,8 @@ public:
 
 	//flags the target scene for loading. Actual memory unloading/loading is deferred to the main loop to safely clear the active call stack
 	void SwitchScene(int id);
+	//unload and load the current scene again (restart level); deferred like SwitchScene
+	void ReloadCurrent();
 
 	void Update(DWORD dt);
 	void Render();

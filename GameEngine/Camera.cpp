@@ -26,6 +26,15 @@ CCamera* CCamera::GetInstance()
 	return __instance;
 }
 
+void CCamera::Reset()
+{
+	cam_x = 0.0f;
+	cam_y = 0.0f;
+	focus_x = -1.0f;	//negative focus makes SmoothFollow snap to the target on its first call
+	focus_y = -1.0f;
+	needUpdate = true;
+}
+
 void CCamera::UpdateMatrix() const
 {
 	// Early exit to save CPU cycles if camera state hasn't changed
