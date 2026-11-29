@@ -1,6 +1,12 @@
 ﻿#include"pch.h"
 #include "Animation.h"
 
+CAnimation::~CAnimation()
+{
+	for (LPANIMATION_FRAME f : frames) delete f;
+	frames.clear();
+}
+
 void CAnimation::Add(int spriteId, DWORD time)
 {
 	int t = time;
@@ -17,27 +23,33 @@ void CAnimation::Add(int spriteId, DWORD time)
 	frames.push_back(frame);
 }
 
-void CAnimation::Render(float x, float y, float cx, float cy, int nx)
+void CAnimationPlayer::Play(LPANIMATION ani, bool restart)
 {
-	//render the sprite and calculate its lifetime to render a sequence of sprites into an animation
-	DWORD now = GetTickCount64();
-	if (currentFrame == -1)
+	if (ani == current && !restart) return;
+
+	current = ani;
+	frame = 0;
+	elapsed = 0;
+}
+
+void CAnimationPlayer::Update(DWORD dt)
+{
+	if (current == NULL || current->GetFrameCount() == 0) return;
+
+	elapsed += dt;
+
+	//a long dt can cross several frames, so keep consuming. A frame with time 0 would loop forever: stop there
+	while (current->GetFrameTime(frame) > 0 && elapsed >= current->GetFrameTime(frame))
 	{
-		currentFrame = 0;
-		lastFrameTime = now;
+		elapsed -= current->GetFrameTime(frame);
+		frame = (frame + 1) % current->GetFrameCount();
 	}
-	else
-	{
-		DWORD t = frames[currentFrame]->GetTime();
-		if (now - lastFrameTime > t)
-		{
-			currentFrame++;
-			lastFrameTime = now;
-			if (currentFrame == frames.size()) currentFrame = 0;
-		}
-	}
+}
+
+void CAnimationPlayer::Render(float x, float y, float cx, float cy, int nx)
+{
+	if (current == NULL || current->GetFrameCount() == 0) return;
 
 	int flipFlag = (nx < 0) ? 1 : 0;
-
-	frames[currentFrame]->GetSprite()->Draw(x, y, cx, cy, flipFlag);
+	current->GetFrameSprite(frame)->Draw(x, y, cx, cy, flipFlag);
 }
