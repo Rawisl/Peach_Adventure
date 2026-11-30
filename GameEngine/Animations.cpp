@@ -16,10 +16,14 @@ void CAnimations::Add(int id, LPANIMATION ani)
 
 LPANIMATION CAnimations::Get(int id)
 {
-	LPANIMATION ani = animations[id];
-	if (ani == NULL)
+	//find, not operator[]: a miss must not insert a NULL entry
+	auto it = animations.find(id);
+	if (it == animations.end())
+	{
 		DebugOut(L"[ERROR] Failed to find animation id: %d\n", id);
-	return ani;
+		return NULL;
+	}
+	return it->second;
 }
 
 void CAnimations::Clear()

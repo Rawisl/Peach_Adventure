@@ -26,6 +26,8 @@ void CGoomba::Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects)
 {
 	if (isDeleted) return;
 
+	anim.Update(dt);
+
 	if (state == GOOMBA_STATE_DIE)
 	{
 		dieTimer -= (int)dt;
@@ -51,7 +53,8 @@ void CGoomba::Render(CCamera* cam)
 	if (isDeleted) return;
 
 	int aniId = (state == GOOMBA_STATE_DIE) ? ID_ANI_GOOMBA_DIE : ID_ANI_GOOMBA_WALKING;
-	CAnimations::GetInstance()->Get(aniId)->Render(x, y, cam->GetCamX(), cam->GetCamY(), nx);
+	anim.Play(CAnimations::GetInstance()->Get(aniId));	//restarts only when the animation changes (e.g. squashed)
+	anim.Render(x, y, cam->GetCamX(), cam->GetCamY(), nx);
 }
 
 void CGoomba::SetState(int state)

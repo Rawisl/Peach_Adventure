@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "DynamicObject.h"
+#include "Animation.h"
 #include "Game.h"
 
 //PHYSIC CONST
@@ -68,6 +69,9 @@ private:
 
 	//private func to map peach's anim
 	int GetAnimationId();
+
+	//this Peach's own playback state (the Animation data itself is shared)
+	CAnimationPlayer animPlayer;
 
 public:
 	CPeach(float x, float y, int level = LEVEL_SMALL);

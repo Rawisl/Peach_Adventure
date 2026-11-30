@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Enemy.h"
+#include "Animation.h"
 
 #define GOOMBA_WALKING_SPEED 0.05f
 #define GOOMBA_GRAVITY 0.002f
@@ -18,6 +19,9 @@
 
 class CGoomba : public CEnemy
 {
+private:
+	CAnimationPlayer anim;	//own playback state, so goombas do not step in lockstep
+
 public:
 	CGoomba(float x, float y);
 	virtual void Update(DWORD dt, std::vector<LPGAMEOBJECT>* coObjects) override;

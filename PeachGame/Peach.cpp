@@ -25,6 +25,9 @@ CPeach::CPeach(float x, float y, int level) : CDynamicObject(x, y)
 
 void CPeach::Update(DWORD dt, vector<LPGAMEOBJECT>* coObjects)
 {
+	//advance the animation in every state (dying and transforming too)
+	animPlayer.Update(dt);
+
 	if (state == STATE_DIE)
 	{
 		vy += PEACH_GRAVITY * dt;
@@ -217,7 +220,8 @@ void CPeach::Render(CCamera* cam)
 	if (ani == NULL) ani = CAnimations::GetInstance()->Get(1000);
 
 	float d = (state == STATE_CROUCHING) ? PEACH_SIT_HEIGHT_ADJUST : 0;
-	ani->Render(x, y + d, cam->GetCamX(), cam->GetCamY(), nx);
+	animPlayer.Play(ani);	//no-op while the same animation keeps playing; a new one starts at frame 0
+	animPlayer.Render(x, y + d, cam->GetCamX(), cam->GetCamY(), nx);
 }
 
 void CPeach::GetBoundingBox(float& left, float& top, float& right, float& bottom)
