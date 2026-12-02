@@ -66,6 +66,19 @@ public:
 
 	LPTEXTURE LoadTexture(LPCWSTR filePath);
 
+	//
+	// Frame helpers: the D3D calls every frame needs, in one place.
+	//   BeginFrame   : alpha blending on + clear the back buffer
+	//   BeginSprites : start a sprite batch with the point sampler (crisp pixel art)
+	//   EndSprites   : flush that batch
+	//   Present      : show the finished frame
+	// Anything that bakes into another render target (CUILayer::Prepare) must run BEFORE BeginFrame.
+	//
+	void BeginFrame(const D3DXCOLOR& clearColor);
+	void BeginSprites(UINT sortFlags = 0);
+	void EndSprites();
+	void Present();
+
 	void SetKeyHandler(LPKEYEVENTHANDLER handler) { this->keyHandler = handler; }
 
 	ID3D10Device* GetDirect3DDevice() { return this->pD3DDevice; }

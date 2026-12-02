@@ -29,18 +29,19 @@ CLevelScene::CLevelScene(int id, LPCWSTR filePath) : CScene(id, filePath)
 	player = NULL;
 	gameMap = NULL;
 	objManager = NULL;	//created in Load, destroyed in Unload, so the scene can be loaded again
-	texBaseId = 2000;
+	texBaseId = TILE_SPRITE_BASE_ID;
 	mapFilePath = "";
 }
 
 void CLevelScene::Load()
 {
 	CTextures* textures = CTextures::GetInstance();
-	CSprites* sprites = CSprites::GetInstance();
 
 	if (objManager != NULL) delete objManager;
 	objManager = new CObjectManager();
-	CCamera::GetInstance()->Reset();
+	CCamera* cam = CCamera::GetInstance();
+	cam->Reset();
+	cam->SetSize(CGame::GetInstance()->GetBackBufferWidth(), CGame::GetInstance()->GetBackBufferHeight());
 
 	//load global resource
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Peach\\peach_data.json");
@@ -49,30 +50,12 @@ void CLevelScene::Load()
 	textures->Add(ID_TEX_MAP, L"Resources\\TileSet\\super-tilesets.png");
 	LPTEXTURE texMap = textures->Get(ID_TEX_MAP);
 
-	int tileSize = 16;
-	int padding = 1;
-	int spacing = 1;
-	int columns = 80;
-	int rows = 193;
-
-	for (int r = 0; r < rows; r++)
-	{
-		for (int c = 0; c < columns; c++)
-		{
-			int tileId = texBaseId + (r * columns + c);
-			int left = padding + c * (tileSize + spacing);
-			int top = padding + r * (tileSize + spacing);
-			int right = left + tileSize;
-			int bottom = top + tileSize;
-
-			sprites->Add(tileId, left, top, right, bottom, texMap);
-		}
-	}
-
 	gameMap = new CMap();
 	if (mapFilePath != "")
 	{
 		gameMap->LoadMap(mapFilePath, texBaseId);
+		//the tileset's tile size / padding / spacing / size come from the map file itself
+		gameMap->RegisterTileSprites(texBaseId, texMap);
 		objManager->InitGrid(gameMap->GetMapWidth(), gameMap->GetMapHeight());
 	}
 	else
@@ -80,29 +63,22 @@ void CLevelScene::Load()
 		DebugOut(L"[ERROR] mapFilePath is empty! Please set it in child class.\n");
 	}
 
+	CEntityFactory factory;
+	RegisterEntities(factory);
+
 	std::vector<EntityConfig> mapEntities = gameMap->GetEntities();
 	for (size_t i = 0; i < mapEntities.size(); i++)
 	{
-		EntityConfig cfg = mapEntities[i];
+		std::unique_ptr<CGameObject> obj = factory.Create(mapEntities[i]);
+		if (obj == NULL) continue;	//unknown entity name: the factory already warned
 
-		if (cfg.id == "SolidBlock")
+		//the player is recognised by its type, not by the name it had in the map
+		if (obj->GetType() == OBJECT_TYPE_PLAYER)
 		{
-			auto brick = std::make_unique<CBrick>(cfg.x, cfg.y, (float)cfg.width, (float)cfg.height);
-			brick->SetStatic(true);
-			objManager->AddObject(std::move(brick));
-		}
-		else if (cfg.id == "Goomba")
-		{
-			auto goomba = std::make_unique<CGoomba>(cfg.x, cfg.y);
-			objManager->AddObject(std::move(goomba));
-		}
-		else if (cfg.id == "Peach")
-		{
-			auto p = std::make_unique<CPeach>(cfg.x, cfg.y);
-			player = p.get();
-			objManager->AddObject(std::move(p));
+			player = static_cast<CPeach*>(obj.get());
 			objManager->SetPlayer(player);
 		}
+		objManager->AddObject(std::move(obj));
 	}
 
 	if (player == NULL)
@@ -143,11 +119,27 @@ void CLevelScene::Load()
 	DebugOut((wchar_t*)L"[INFO] Scene Loaded Successfully.\n");
 }
 
+void CLevelScene::RegisterEntities(CEntityFactory& factory)
+{
+	factory.Register("SolidBlock", [](const EntityConfig& c) -> std::unique_ptr<CGameObject> {
+		auto brick = std::make_unique<CBrick>(c.x, c.y, (float)c.width, (float)c.height);
+		brick->SetStatic(true);
+		return brick;
+	});
+	factory.Register("Goomba", [](const EntityConfig& c) -> std::unique_ptr<CGameObject> {
+		return std::make_unique<CGoomba>(c.x, c.y);
+	});
+	factory.Register("Peach", [](const EntityConfig& c) -> std::unique_ptr<CGameObject> {
+		return std::make_unique<CPeach>(c.x, c.y);
+	});
+}
+
 void CLevelScene::Update(DWORD dt)
 {
 	CCamera* cam = CCamera::GetInstance();
-	int screenWidth = CGame::GetInstance()->GetBackBufferWidth();
-	int screenHeight = CGame::GetInstance()->GetBackBufferHeight();
+	//size of the world area the camera sees (== screen size while zoom is 1)
+	float viewWidth = cam->GetViewWidth();
+	float viewHeight = cam->GetViewHeight();
 
 	//ui first: it must keep running when the early returns below are hit
 	if (ui)
@@ -169,7 +161,7 @@ void CLevelScene::Update(DWORD dt)
 	if (player->GetState() == CPeach::STATE_DIE)
 	{
 		float cy = cam->GetCamY();
-		if (player->GetY() > cy + screenHeight + 50.0f)
+		if (player->GetY() > cy + viewHeight + 50.0f)
 		{
 			//fell out of view after the death hop: restart the level
 			CSceneManager::GetInstance()->ReloadCurrent();
@@ -178,7 +170,6 @@ void CLevelScene::Update(DWORD dt)
 	}
 
 	float old_cx = cam->GetCamX();
-	cam->SetSize(screenWidth, screenHeight);
 
 	float pl, pt, pr, pb;
 	player->GetBoundingBox(pl, pt, pr, pb);
@@ -199,10 +190,10 @@ void CLevelScene::Update(DWORD dt)
 		int mapHeight = gameMap->GetMapHeight();
 
 		if (cx < 0) cx = 0;
-		if (cx + screenWidth > mapWidth) cx = (float)(mapWidth - screenWidth);
+		if (cx + viewWidth > mapWidth) cx = (float)mapWidth - viewWidth;
 
 		if (cy < 0) cy = 0;
-		if (cy + screenHeight > mapHeight) cy = (float)(mapHeight - screenHeight);
+		if (cy + viewHeight > mapHeight) cy = (float)mapHeight - viewHeight;
 	}
 
 	cam->SetCamPos(cx, cy);
@@ -217,50 +208,36 @@ void CLevelScene::Update(DWORD dt)
 void CLevelScene::Render()
 {
 	CGame* game = CGame::GetInstance();
-	ID3D10Device* pD3DDevice = game->GetDirect3DDevice();
-	IDXGISwapChain* pSwapChain = game->GetSwapChain();
-	ID3D10RenderTargetView* pRenderTargetView = game->GetRenderTargetView();
-	ID3DX10Sprite* spriteHandler = game->GetSpriteHandler();
 
-	if (pD3DDevice)
+	//bake every dirty text BEFORE the frame starts: baking swaps render target and viewport
+	if (ui) ui->Prepare();
+
+	game->BeginFrame(BACKGROUND_COLOR);
+
+	//world batch: sorted by texture for fewer state changes
+	game->BeginSprites(D3DX10_SPRITE_SORT_TEXTURE);
+
+	CCamera* cam = CCamera::GetInstance();
+
+	if (gameMap != NULL) gameMap->Render(cam);
+	objManager->Render(cam);
+
+	if (player != NULL && !player->IsDeleted() && player->GetState() == CPeach::STATE_DIE)
 	{
-		FLOAT NewBlendFactor[4] = { 0,0,0,0 };
-		pD3DDevice->OMSetBlendState(game->GetAlphaBlending(), NewBlendFactor, 0xffffffff);
-
-		//bake every dirty text BEFORE any Begin: baking swaps render target and viewport
-		if (ui) ui->Prepare();
-
-		pD3DDevice->ClearRenderTargetView(pRenderTargetView, BACKGROUND_COLOR);
-
-		ID3D10SamplerState* pPointSampler = game->GetPointSamplerState();
-
-		//world batch: sorted by texture for fewer state changes
-		spriteHandler->Begin(D3DX10_SPRITE_SORT_TEXTURE);
-		pD3DDevice->PSSetSamplers(0, 1, &pPointSampler);
-
-		CCamera* cam = CCamera::GetInstance();
-
-		if (gameMap != NULL) gameMap->Render(cam);
-		objManager->Render(cam);
-
-		if (player != NULL && !player->IsDeleted() && player->GetState() == CPeach::STATE_DIE)
-		{
-			player->Render(cam);
-		}
-
-		spriteHandler->End();
-
-		//ui batch: no sorting, drawn in submission order, on top of the world
-		if (ui)
-		{
-			spriteHandler->Begin(0);
-			pD3DDevice->PSSetSamplers(0, 1, &pPointSampler);
-			ui->Draw(game->GetBackBufferWidth());
-			spriteHandler->End();
-		}
-
-		pSwapChain->Present(0, 0);
+		player->Render(cam);
 	}
+
+	game->EndSprites();
+
+	//ui batch: no sorting, drawn in submission order, on top of the world
+	if (ui)
+	{
+		game->BeginSprites(0);
+		ui->Draw(game->GetBackBufferWidth());
+		game->EndSprites();
+	}
+
+	game->Present();
 }
 
 // Releases the level's UI, input handler, map, and objects, including the player.

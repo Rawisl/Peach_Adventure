@@ -3,6 +3,7 @@
 #include "Collision.h"
 #include "Game.h"
 #include "Debug.h"
+#include <cmath>
 
 //safe margins outside the camera view
 #define ACTIVE_ZONE_PADDING 64.0f
@@ -26,8 +27,8 @@ void CObjectManager::AddObject(std::unique_ptr<CGameObject> obj)
 
 void CObjectManager::Update(DWORD dt, CCamera* cam, CMap* gameMap)
 {
-	int screenWidth = CGame::GetInstance()->GetBackBufferWidth();
-	int screenHeight = CGame::GetInstance()->GetBackBufferHeight();
+	float screenWidth = cam->GetViewWidth();	//visible part of the world, in world pixels
+	float screenHeight = cam->GetViewHeight();
 	float cx = cam->GetCamX();
 	float cy = cam->GetCamY();
 
@@ -127,7 +128,7 @@ void CObjectManager::Render(CCamera* cam)
 	if (grid != NULL)
 	{
 		std::vector<LPGAMEOBJECT> renderObjects;
-		grid->GetObjectsInCamera(cam->GetCamX(), cam->GetCamY(), cam->GetWidth(), cam->GetHeight(), renderObjects);
+		grid->GetObjectsInCamera(cam->GetCamX(), cam->GetCamY(), (int)std::ceil(cam->GetViewWidth()), (int)std::ceil(cam->GetViewHeight()), renderObjects);
 
 		for (LPGAMEOBJECT obj : renderObjects)
 		{

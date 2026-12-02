@@ -36,9 +36,15 @@ public:
 	float GetCamX() { return cam_x; }
 	float GetCamY() { return cam_y; }
 
+	//size of the screen (back buffer) in real pixels
 	void SetSize(int w, int h) { width = w; height = h; needUpdate = true; }
 	int GetWidth() { return width; }
 	int GetHeight() { return height; }
+
+	//size of the part of the WORLD the camera sees, in world pixels: the screen size divided by the zoom.
+	//Culling, activation zones and clamping must use these, not the screen size.
+	float GetViewWidth() { return width / zoom; }
+	float GetViewHeight() { return height / zoom; }
 
 	void SetZoom(float z) { zoom = z; needUpdate = true; }
 	float GetZoom() { return zoom; }
