@@ -8,6 +8,7 @@
 #include "resource.h"
 #include "SceneManager.h"
 #include "AudioManager.h"
+#include "Camera.h"
 
 #include "World1_1.h"
 
@@ -16,8 +17,12 @@
 
 #define APP_CLASS L"PeachGameWindow"
 #define WINDOW_TITLE L"Peach's Adventure"
-#define WINDOW_WIDTH 800
-#define WINDOW_HEIGHT 600
+
+//The world is always seen through a VIEW_WIDTH x VIEW_HEIGHT window (in world pixels), whatever the screen.
+//The game window is that view magnified by a whole number (see CreateGameWindow), so pixel art stays sharp
+//and every player sees the same amount of the level.
+#define VIEW_WIDTH 400
+#define VIEW_HEIGHT 300
 
 LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -33,7 +38,7 @@ LRESULT CALLBACK WinProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 	return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int ScreenHeight)
+HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow)
 {
 	WNDCLASSEX wc;
 	wc.cbSize = sizeof(WNDCLASSEX);
@@ -53,27 +58,33 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow, int ScreenWidth, int Sc
 	wc.lpszClassName = APP_CLASS; //tên Window class
 
 	RegisterClassEx(&wc); //đăng ký cái cửa sổ đó
-	// 1. Lấy độ phân giải của màn hình máy tính đang chạy game
+	// 1. Độ phân giải màn hình thật
 	int screenWidth = GetSystemMetrics(SM_CXSCREEN);
 	int screenHeight = GetSystemMetrics(SM_CYSCREEN);
 
-	// 2. Chốt chiều cao cửa sổ game (chiếm 80% màn hình thật để không bị lẹm Taskbar)
-	int windowHeight = (int)(screenHeight * 0.8f);
+	// 2. Hệ số phóng to NGUYÊN lớn nhất để vùng chơi (400x300) vẫn chiếm tối đa ~80% chiều cao màn hình.
+	//    Chỉ dùng số nguyên: mỗi pixel game thành k x k pixel thật nên không bị nhoè hay lệch pixel.
+	int zoom = (int)(screenHeight * 0.8f) / VIEW_HEIGHT;
+	if (zoom < 1) zoom = 1;
 
-	// 3. Ép chiều rộng theo đúng tỉ lệ 4:3 của Mario
-	int windowWidth = (int)(windowHeight * (4.0f / 3.0f));
+	// 3. Cửa sổ cố định, không kéo giãn/phóng to. Vùng client đúng bằng (400k x 300k) nên backbuffer = client.
+	const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+	RECT rc = { 0, 0, VIEW_WIDTH * zoom, VIEW_HEIGHT * zoom };
+	AdjustWindowRect(&rc, style, FALSE);	//thêm viền + thanh tiêu đề vào kích thước cửa sổ
+	int windowWidth = rc.right - rc.left;
+	int windowHeight = rc.bottom - rc.top;
 
-	// 4. Tính toán tọa độ X, Y để spawn cửa sổ ngay chính giữa màn hình
+	// 4. Spawn cửa sổ ngay chính giữa màn hình
 	int windowX = (screenWidth - windowWidth) / 2;
 	int windowY = (screenHeight - windowHeight) / 2;
 
-	// 5. Khởi tạo Window với các biến vừa tính toán
+	// 5. Khởi tạo Window
 	HWND hWnd = CreateWindow(
 		L"PeachGameWindow", // Tên class
 		L"Peach's Adventure", // Tiêu đề cửa sổ
-		WS_OVERLAPPEDWINDOW, // Style cửa sổ
+		style, // Style cửa sổ
 		windowX, windowY,    // Tọa độ spawn
-		windowWidth, windowHeight, // Kích thước ép chuẩn 4:3
+		windowWidth, windowHeight,
 		NULL, NULL, hInstance, NULL);
 
 	if (!hWnd) //không tạo được thì xuất lỗi
@@ -180,11 +191,20 @@ int WINAPI WinMain(
 {
 	srand((unsigned int)time(NULL));   // seed once per process run
 
-	HWND hWnd = CreateGameWindow(hInstance, nCmdShow, WINDOW_WIDTH, WINDOW_HEIGHT);
+	//Without this, Windows with display scaling (125%, 150%...) quietly stretches the window by a non-whole factor,
+	//which blurs the pixel art. Being DPI aware makes the window's pixels real screen pixels, so the whole-number
+	//zoom chosen in CreateGameWindow is exactly what ends up on screen. Must run before any window is created.
+	SetProcessDPIAware();
+
+	HWND hWnd = CreateGameWindow(hInstance, nCmdShow);
 	if (hWnd == 0) return 0;
 
 	CGame* game = CGame::GetInstance();
 	if (!game->Init(hWnd, hInstance)) return 0;
+
+	//backbuffer = 400k x 300k, so this is exactly the whole number k chosen for the window
+	CCamera::GetInstance()->SetSize(game->GetBackBufferWidth(), game->GetBackBufferHeight());
+	CCamera::GetInstance()->SetZoom((float)(game->GetBackBufferHeight() / VIEW_HEIGHT));
 
 	// Truyền NULL vì SceneManager sẽ tự động đắp KeyHandler của Scene vào sau
 	game->InitKeyboard(NULL);

@@ -44,15 +44,17 @@ void CCamera::UpdateMatrix() const
 	// DX10 renders bottom-up. To move the camera down (+Y), we must translate the world up (+Y).
 	D3DXMatrixTranslation(&matTranslate, -cam_x, cam_y, 0.0f);
 
-	D3DXMATRIX matCenter, matScale, matRot, matCenterInv;
-	// Shift pivot to screen center -> Scale/Rotate -> Restore pivot
-	D3DXMatrixTranslation(&matCenter, -width / 2.0f, -height / 2.0f, 0.0f);
+	// The zoom pivot is the TOP-LEFT corner of the screen, which is (0, height) once Y is flipped.
+	// With that pivot, cam_x/cam_y stay the world position of the top-left corner of the view at any zoom,
+	// so zooming just shrinks the visible area (view size = screen size / zoom) instead of moving the camera.
+	D3DXMATRIX matPivot, matScale, matRot, matPivotInv;
+	D3DXMatrixTranslation(&matPivot, 0.0f, -(float)height, 0.0f);
 	D3DXMatrixScaling(&matScale, zoom, zoom, 1.0f);
 	D3DXMatrixRotationZ(&matRot, rotation);
-	D3DXMatrixTranslation(&matCenterInv, width / 2.0f, height / 2.0f, 0.0f);
+	D3DXMatrixTranslation(&matPivotInv, 0.0f, (float)height, 0.0f);
 
-	// Composite matrix: Translate -> Center Pivot -> Scale/Rotate -> Restore Pivot
-	transformMatrix = matTranslate * matCenter * matScale * matRot * matCenterInv;
+	// Composite matrix: Translate -> Pivot to origin -> Scale/Rotate -> Restore pivot
+	transformMatrix = matTranslate * matPivot * matScale * matRot * matPivotInv;
 
 	// Reset dirty flag after cache update
 	needUpdate = false;
@@ -68,8 +70,8 @@ void CCamera::GetBoundingBox(float& left, float& top, float& right, float& botto
 {
 	left = cam_x - CULLING_PADDING;
 	top = cam_y - CULLING_PADDING;
-	right = cam_x + (float)width + CULLING_PADDING;
-	bottom = cam_y + (float)height + CULLING_PADDING;
+	right = cam_x + GetViewWidth() + CULLING_PADDING;
+	bottom = cam_y + GetViewHeight() + CULLING_PADDING;
 }
 
 void CCamera::SmoothFollow(float targetX, float targetY, DWORD dt)
@@ -78,8 +80,8 @@ void CCamera::SmoothFollow(float targetX, float targetY, DWORD dt)
 	{
 		focus_x = targetX;
 		focus_y = targetY;
-		cam_x = focus_x - (width / 2.0f);
-		cam_y = focus_y - (height / 2.0f);
+		cam_x = focus_x - (GetViewWidth() / 2.0f);
+		cam_y = focus_y - (GetViewHeight() / 2.0f);
 		needUpdate = true;
 		return;
 	}
@@ -94,8 +96,8 @@ void CCamera::SmoothFollow(float targetX, float targetY, DWORD dt)
 	if (targetY < focus_y - deadzone_h) focus_y = targetY + deadzone_h;
 	if (targetY > focus_y + deadzone_h) focus_y = targetY - deadzone_h;
 
-	float ideal_cx = focus_x - (width / 2.0f);
-	float ideal_cy = focus_y - (height / 2.0f);
+	float ideal_cx = focus_x - (GetViewWidth() / 2.0f);
+	float ideal_cy = focus_y - (GetViewHeight() / 2.0f);
 
 	// LERP (Linear Interpolation): Glide the camera smoothly towards the ideal position based on delta time
 	float lerp_factor = 0.005f * dt;
