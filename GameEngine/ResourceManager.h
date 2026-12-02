@@ -25,6 +25,9 @@ public:
 	//fills out with the raw bytes of the asset. Returns false (and logs why) if it is nowhere to be found
 	bool GetBlob(const std::wstring& filePath, std::vector<BYTE>& out);
 
+	//only the copy embedded in the exe (the fallback when a file on disk exists but turns out to be unusable)
+	bool GetEmbeddedBlob(const std::wstring& filePath, std::vector<BYTE>& out);
+
 	//same, as text (e.g. JSON); returns "" on failure
 	std::string GetTextData(const std::string& filePath);
 };
