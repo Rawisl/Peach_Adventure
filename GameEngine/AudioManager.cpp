@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "AudioManager.h"
 #include "Debug.h"
+#include "ResourceManager.h"
 #include <cstdlib>
 #include <algorithm>
 
@@ -73,7 +74,7 @@ IXAudio2SubmixVoice* CAudioManager::SubmixFor(AudioCategory category)
 	}
 }
 
-// WAV loading: path in debug, embedded resource in release,
+// WAV parsing: the bytes come from CResourceManager (disk in Debug, embedded in the exe otherwise)
 namespace
 {
 	// Reads a RIFF/WAVE buffer already in memory and extracts fmt + data chunks.
@@ -142,53 +143,17 @@ namespace
 	}
 }
 
-CAudioClip* CAudioManager::LoadWaveFile(LPCWSTR filePath, int resourceId)
+CAudioClip* CAudioManager::LoadWaveFile(LPCWSTR filePath)
 {
 	WAVEFORMATEX format;
 	std::vector<BYTE> pcm;
-	bool parsed = false;
+	std::vector<BYTE> blob;	//raw .wav bytes, from disk (Debug) or from the exe (see CResourceManager)
 
-#ifdef _DEBUG
-	if (filePath != NULL)
+	if (!CResourceManager::GetInstance()->GetBlob(filePath, blob) ||
+		!ParseWaveMemory(blob.data(), (DWORD)blob.size(), format, pcm))
 	{
-		HANDLE hFile = CreateFile(filePath, GENERIC_READ, FILE_SHARE_READ, NULL,
-			OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-		if (hFile != INVALID_HANDLE_VALUE)
-		{
-			DWORD fileSize = GetFileSize(hFile, NULL);
-			std::vector<BYTE> buffer(fileSize);
-			DWORD bytesRead = 0;
-			if (ReadFile(hFile, buffer.data(), fileSize, &bytesRead, NULL) && bytesRead == fileSize)
-			{
-				parsed = ParseWaveMemory(buffer.data(), fileSize, format, pcm);
-			}
-			CloseHandle(hFile);
-		}
-		else
-		{
-			DebugOut(L"[WARNING] Failed to open wave file: %s. Falling back to Resource ID.\n", filePath);
-		}
-	}
-#endif
-
-	if (!parsed)
-	{
-		HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(resourceId), L"WAVE");
-		if (!hResInfo)
-		{
-			DebugOut(L"[ERROR] FindResource (WAVE) failed! ID: %d\n", resourceId);
-			return NULL;
-		}
-
-		HGLOBAL hResData = LoadResource(GetModuleHandle(NULL), hResInfo);
-		const BYTE* pData = (const BYTE*)LockResource(hResData);
-		DWORD size = SizeofResource(GetModuleHandle(NULL), hResInfo);
-
-		if (pData == NULL || !ParseWaveMemory(pData, size, format, pcm))
-		{
-			DebugOut(L"[ERROR] Failed to parse wave from resource ID %d\n", resourceId);
-			return NULL;
-		}
+		DebugOut(L"[ERROR] Failed to load wave: %s\n", filePath);
+		return NULL;
 	}
 
 	DebugOut(L"[INFO] Wave loaded successfully!\n");
@@ -196,7 +161,7 @@ CAudioClip* CAudioManager::LoadWaveFile(LPCWSTR filePath, int resourceId)
 }
 
 // Clip and bank cache
-void CAudioManager::AddClip(const std::string& id, LPCWSTR filePath, int resourceId, bool global)
+void CAudioManager::AddClip(const std::string& id, LPCWSTR filePath, bool global)
 {
 	auto& cache = global ? globalClips : sceneClips;
 
@@ -206,7 +171,7 @@ void CAudioManager::AddClip(const std::string& id, LPCWSTR filePath, int resourc
 		return;
 	}
 
-	CAudioClip* clip = LoadWaveFile(filePath, resourceId);
+	CAudioClip* clip = LoadWaveFile(filePath);
 	if (clip != NULL)
 	{
 		cache[id] = std::unique_ptr<CAudioClip>(clip);
@@ -530,7 +495,7 @@ void CAudioManager::AddClipsToBank(const std::string& bankId, std::initializer_l
 }
 
 void CAudioManager::LoadNumberedBank(const std::string& bankId, const std::wstring& folder,
-	const std::string& prefix, int count, int resourceIdStart, bool global)
+	const std::string& prefix, int count, bool global)
 {
 	CreateBank(bankId);
 
@@ -540,7 +505,7 @@ void CAudioManager::LoadNumberedBank(const std::string& bankId, const std::wstri
 		std::wstring path = folder + std::wstring(prefix.begin(), prefix.end()) +
 			std::to_wstring(i) + L".wav";
 
-		AddClip(clipId, path.c_str(), resourceIdStart + (i - 1), global);
+		AddClip(clipId, path.c_str(), global);
 		AddClipToBank(bankId, clipId);
 	}
 }

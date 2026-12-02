@@ -1,7 +1,7 @@
 ﻿#include "pch.h"
 #include "ResourceManager.h"
 #include <fstream>
-#include <sstream>
+#include <algorithm>
 #include "Debug.h"
 
 CResourceManager* CResourceManager::__instance = NULL;
@@ -12,40 +12,69 @@ CResourceManager* CResourceManager::GetInstance()
 	return __instance;
 }
 
-//loads text data (e.g., JSON maps). Prioritizes disk I/O in Debug mode for rapid iteration, 
-// and falls back to embedded Win32 binary resources for standalone Release builds.
-std::string CResourceManager::GetTextData(const std::string& filePath, int resourceId)
+namespace
 {
-#ifdef _DEBUG
-	//read directly from disk. Allows hot-swapping assets without recompiling the game
-	std::ifstream f(filePath);
-	if (f.is_open())
+	//Resources\Peach\Peach_Idle.png  ->  "RESOURCES/PEACH/PEACH_IDLE.PNG"  (the key used in embedded_resources.rc).
+	//The surrounding double quotes are part of the name: rc.exe keeps them when a resource is named by a quoted
+	//string, so the lookup has to include them too (checked by listing the exe's resources).
+	std::wstring MakeResourceName(std::wstring path)
 	{
-		std::stringstream buffer;
-		buffer << f.rdbuf();
-		return buffer.str();
+		for (wchar_t& c : path)
+		{
+			if (c == L'\\') c = L'/';
+			else c = (wchar_t)towupper(c);
+		}
+		return L"\"" + path + L"\"";
 	}
-	DebugOut(L"[WARNING] Failed to load JSON from disk: %s. Falling back to embedded Resource ID: %d\n",
-		std::wstring(filePath.begin(), filePath.end()).c_str(), resourceId);
+}
+
+bool CResourceManager::GetBlob(const std::wstring& filePath, std::vector<BYTE>& out)
+{
+	out.clear();
+
+#ifdef _DEBUG
+	//read straight from disk: lets assets be edited and re-run without recompiling
+	{
+		std::ifstream f(filePath, std::ios::binary | std::ios::ate);
+		if (f.is_open())
+		{
+			std::streamsize size = f.tellg();
+			f.seekg(0, std::ios::beg);
+			out.resize((size_t)size);
+			if (size == 0 || f.read((char*)out.data(), size)) return true;
+			out.clear();
+		}
+		DebugOut(L"[WARNING] Could not read %s from disk, trying the embedded copy.\n", filePath.c_str());
+	}
 #endif
 
-	//load data embedded within the .exe binary (RT_RCDATA) to prevent tampering and optimize load times
-	HRSRC hResInfo = FindResourceW(GetModuleHandle(NULL), MAKEINTRESOURCEW(resourceId), RT_RCDATA);
+	//the copy embedded in the exe (RT_RCDATA)
+	std::wstring name = MakeResourceName(filePath);
+	HMODULE module = GetModuleHandle(NULL);
+	HRSRC hResInfo = FindResourceW(module, name.c_str(), RT_RCDATA);
 	if (!hResInfo)
 	{
-		DebugOut(L"[ERROR] Embedded Resource ID %d not found in executable (%s).\n",
-			resourceId, std::wstring(filePath.begin(), filePath.end()).c_str());
-		return "";
+		DebugOut(L"[ERROR] Asset not found on disk or embedded in the exe: %s (resource name %s)\n",
+			filePath.c_str(), name.c_str());
+		return false;
 	}
 
-	HGLOBAL hResData = LoadResource(GetModuleHandle(NULL), hResInfo);
-	DWORD size = SizeofResource(GetModuleHandle(NULL), hResInfo);
-	const char* data = (const char*)LockResource(hResData);
-
-	if (data && size > 0)
+	HGLOBAL hResData = LoadResource(module, hResInfo);
+	const BYTE* data = (const BYTE*)LockResource(hResData);
+	DWORD size = SizeofResource(module, hResInfo);
+	if (data == NULL || size == 0)
 	{
-		return std::string(data, size);
+		DebugOut(L"[ERROR] Embedded asset is empty: %s\n", filePath.c_str());
+		return false;
 	}
 
-	return "";
+	out.assign(data, data + size);
+	return true;
+}
+
+std::string CResourceManager::GetTextData(const std::string& filePath)
+{
+	std::vector<BYTE> blob;
+	if (!GetBlob(std::wstring(filePath.begin(), filePath.end()), blob)) return "";
+	return std::string((const char*)blob.data(), blob.size());
 }

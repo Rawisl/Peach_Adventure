@@ -46,7 +46,7 @@ void CLevelScene::Load()
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Peach\\peach_data.json");
 	CAssetManager::GetInstance()->LoadAssets("Resources\\Enemy\\goomba_data.json");
 
-	textures->Add(ID_TEX_MAP, L"Resources\\TileSet\\super-tilesets.png", 0);
+	textures->Add(ID_TEX_MAP, L"Resources\\TileSet\\super-tilesets.png");
 	LPTEXTURE texMap = textures->Get(ID_TEX_MAP);
 
 	int tileSize = 16;
@@ -118,20 +118,20 @@ void CLevelScene::Load()
 
 	//load common audio of all levelscenes
 	CAudioManager* audio = CAudioManager::GetInstance();
-	audio->AddClip("kick1", L"Resources\\Audio\\kick1.wav", IDR_KICK1, false);
-	audio->AddClip("kick2", L"Resources\\Audio\\kick2.wav", IDR_KICK2, false);
-	audio->AddClip("kick3", L"Resources\\Audio\\kick3.wav", IDR_KICK3, false);
-	audio->AddClip("kick4", L"Resources\\Audio\\kick4.wav", IDR_KICK4, false);
-	audio->AddClip("kick5", L"Resources\\Audio\\kick5.wav", IDR_KICK5, false);
-	audio->AddClip("kick6", L"Resources\\Audio\\kick6.wav", IDR_KICK6, false);
-	audio->AddClip("kick7", L"Resources\\Audio\\kick7.wav", IDR_KICK7, false);
-	audio->AddClip("kick8", L"Resources\\Audio\\kick8.wav", IDR_KICK8, false);
+	audio->AddClip("kick1", L"Resources\\Audio\\kick1.wav", false);
+	audio->AddClip("kick2", L"Resources\\Audio\\kick2.wav", false);
+	audio->AddClip("kick3", L"Resources\\Audio\\kick3.wav", false);
+	audio->AddClip("kick4", L"Resources\\Audio\\kick4.wav", false);
+	audio->AddClip("kick5", L"Resources\\Audio\\kick5.wav", false);
+	audio->AddClip("kick6", L"Resources\\Audio\\kick6.wav", false);
+	audio->AddClip("kick7", L"Resources\\Audio\\kick7.wav", false);
+	audio->AddClip("kick8", L"Resources\\Audio\\kick8.wav", false);
 	audio->AddClipsToBank("kick", { "kick1", "kick2", "kick3", "kick4", "kick5", "kick6", "kick7", "kick8" });
 
-	audio->AddClip("jump", L"Resources\\Audio\\Jump.wav", IDR_JUMP, false);
-	audio->AddClip("die", L"Resources\\Audio\\Die.wav", IDR_DIE, false);	//TODO: Replace this low-quality audio later
-	audio->AddClip("stomp", L"Resources\\Audio\\Stomp.wav", IDR_STOMP, false);
-	audio->AddClip("skid", L"Resources\\Audio\\Skid.wav", IDR_SKID, false);
+	audio->AddClip("jump", L"Resources\\Audio\\Jump.wav", false);
+	audio->AddClip("die", L"Resources\\Audio\\Die.wav", false);	//TODO: Replace this low-quality audio later
+	audio->AddClip("stomp", L"Resources\\Audio\\Stomp.wav", false);
+	audio->AddClip("skid", L"Resources\\Audio\\Skid.wav", false);
 
 	//UI: base creates the layer, derived world fills it
 	ui = std::make_unique<CUILayer>();

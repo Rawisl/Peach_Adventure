@@ -16,7 +16,7 @@ private:
 	std::unordered_map<std::string, LPTEXTURE> textures;
 public:
 	CTextures();
-	void Add(std::string id, LPCWSTR filePath, int ResourceID);
+	void Add(std::string id, LPCWSTR filePath);
 	LPTEXTURE Get(std::string id);
 	void Clear();
 
