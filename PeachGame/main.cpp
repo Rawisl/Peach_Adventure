@@ -62,23 +62,32 @@ HWND CreateGameWindow(HINSTANCE hInstance, int nCmdShow)
 	int screenWidth = GetSystemMetrics(SM_CXSCREEN);
 	int screenHeight = GetSystemMetrics(SM_CYSCREEN);
 
-	// 2. Hệ số phóng to NGUYÊN lớn nhất để vùng chơi (400x300) vẫn chiếm tối đa ~80% chiều cao màn hình.
+	// 2. Cửa sổ cố định, không kéo giãn/phóng to.
+	const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+
+	//    Viền + thanh tiêu đề chiếm bao nhiêu pixel (AdjustWindowRect của một vùng client rỗng)
+	RECT frame = { 0, 0, 0, 0 };
+	AdjustWindowRect(&frame, style, FALSE);
+
+	// 3. Hệ số phóng to NGUYÊN lớn nhất mà vùng chơi (400x300) vừa CẢ chiều rộng lẫn chiều cao:
+	//    tối đa ~80% màn hình mỗi chiều, và cộng thêm viền vẫn không tràn ra ngoài.
 	//    Chỉ dùng số nguyên: mỗi pixel game thành k x k pixel thật nên không bị nhoè hay lệch pixel.
-	int zoom = (int)(screenHeight * 0.8f) / VIEW_HEIGHT;
+	int maxClientWidth = min((int)(screenWidth * 0.8f), screenWidth - (int)(frame.right - frame.left));
+	int maxClientHeight = min((int)(screenHeight * 0.8f), screenHeight - (int)(frame.bottom - frame.top));
+	int zoom = min(maxClientWidth / VIEW_WIDTH, maxClientHeight / VIEW_HEIGHT);
 	if (zoom < 1) zoom = 1;
 
-	// 3. Cửa sổ cố định, không kéo giãn/phóng to. Vùng client đúng bằng (400k x 300k) nên backbuffer = client.
-	const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+	// 4. Vùng client đúng bằng (400k x 300k) nên backbuffer = client.
 	RECT rc = { 0, 0, VIEW_WIDTH * zoom, VIEW_HEIGHT * zoom };
 	AdjustWindowRect(&rc, style, FALSE);	//thêm viền + thanh tiêu đề vào kích thước cửa sổ
 	int windowWidth = rc.right - rc.left;
 	int windowHeight = rc.bottom - rc.top;
 
-	// 4. Spawn cửa sổ ngay chính giữa màn hình
+	// 5. Spawn cửa sổ ngay chính giữa màn hình
 	int windowX = (screenWidth - windowWidth) / 2;
 	int windowY = (screenHeight - windowHeight) / 2;
 
-	// 5. Khởi tạo Window
+	// 6. Khởi tạo Window
 	HWND hWnd = CreateWindow(
 		L"PeachGameWindow", // Tên class
 		L"Peach's Adventure", // Tiêu đề cửa sổ
