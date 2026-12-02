@@ -33,7 +33,7 @@ void CWorld1_1::LoadUI()
 void CWorld1_1::LoadAudio()
 {
 	CAudioManager* audio = CAudioManager::GetInstance();
-	audio->AddClip("music_world1", L"Resources\\Audio\\bassline-loop.wav", IDR_BASSLINE_LOOP, false);
+	audio->AddClip("music_world1", L"Resources\\Audio\\bassline-loop.wav", false);
 	audio->PlayMusic("music_world1", true, 1.0f, 500);
 }
 

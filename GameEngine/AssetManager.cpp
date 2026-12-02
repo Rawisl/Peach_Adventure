@@ -21,7 +21,7 @@ CAssetManager* CAssetManager::GetInstance()
 
 void CAssetManager::LoadAssets(const std::string& filePath)
 {
-	std::string jsonData = CResourceManager::GetInstance()->GetTextData(filePath, 0);
+	std::string jsonData = CResourceManager::GetInstance()->GetTextData(filePath);
 	if (jsonData == "")
 	{
 		DebugOut(L"[ERROR] Failed to load asset data from %s\n", std::wstring(filePath.begin(), filePath.end()).c_str());
@@ -39,7 +39,7 @@ void CAssetManager::LoadAssets(const std::string& filePath)
 			std::string pathStr = tex["path"];
 			std::wstring path(pathStr.begin(), pathStr.end());
 
-			CTextures::GetInstance()->Add(id, path.c_str(), 0);
+			CTextures::GetInstance()->Add(id, path.c_str());
 		}
 	}
 

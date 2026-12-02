@@ -9,7 +9,7 @@ using json = nlohmann::json;
 
 void CMap::LoadMap(const std::string& filePath, int texBaseId)
 {
-	std::string jsonData = CResourceManager::GetInstance()->GetTextData(filePath, 0);
+	std::string jsonData = CResourceManager::GetInstance()->GetTextData(filePath);
 	if (jsonData == "")
 	{
 		DebugOut(L"[ERROR] Failed to load map data\n");

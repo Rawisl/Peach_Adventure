@@ -74,7 +74,7 @@ private:
 
 	IXAudio2SubmixVoice* SubmixFor(AudioCategory category);
 	CAudioClip* FindClip(const std::string& id);   // checks scene cache then global cache
-	CAudioClip* LoadWaveFile(LPCWSTR filePath, int resourceId);
+	CAudioClip* LoadWaveFile(LPCWSTR filePath);
 
 	IXAudio2SourceVoice* CreateVoiceForClip(CAudioClip* clip, AudioCategory category, bool loop);
 	void UpdateMusicVoice(MusicVoice& mv, DWORD dt);
@@ -91,17 +91,17 @@ public:
 
 	// global = true loads into the cache that lives for the whole game.
 	// global = false loads into the per-scene cache (see ClearSceneAudio).
-	void AddClip(const std::string& id, LPCWSTR filePath, int resourceId, bool global = false);
+	void AddClip(const std::string& id, LPCWSTR filePath, bool global = false);
 
 	void CreateBank(const std::string& bankId);
 	void AddClipToBank(const std::string& bankId, const std::string& clipId);
 	//add every clip id in one call
 	void AddClipsToBank(const std::string& bankId, std::initializer_list<std::string> clipIds);
 
-	//load clip{prefix}1..count with resource ids resourceIdStart..resourceIdStart+count-1,
+	//load folder/{prefix}1.wav .. folder/{prefix}{count}.wav as clips {prefix}1..{prefix}{count},
 	// add them all to bankId, and create the bank if it doesn't exist yet.
 	void LoadNumberedBank(const std::string& bankId, const std::wstring& folder, const std::string& prefix,
-		int count, int resourceIdStart, bool global = false);
+		int count, bool global = false);
 
 	// fire-and-forget: caller never gets a handle back, voice cleans itself up
 	void PlaySFX(const std::string& clipId, float volume = 1.0f, AudioCategory category = AudioCategory::SFX);

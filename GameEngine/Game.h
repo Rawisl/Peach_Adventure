@@ -64,7 +64,7 @@ public:
 		this->Draw(x, y, tex, &rect);
 	}
 
-	LPTEXTURE LoadTexture(LPCWSTR filePath, int ResourceID);
+	LPTEXTURE LoadTexture(LPCWSTR filePath);
 
 	void SetKeyHandler(LPKEYEVENTHANDLER handler) { this->keyHandler = handler; }
 

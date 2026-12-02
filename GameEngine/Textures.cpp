@@ -18,7 +18,7 @@ CTextures* CTextures::GetInstance()
 	return __instance;
 }
 
-void CTextures::Add(std::string id, LPCWSTR filePath, int ResourceID)
+void CTextures::Add(std::string id, LPCWSTR filePath)
 {
 	if (textures.find(id) != textures.end())
 	{
@@ -27,8 +27,8 @@ void CTextures::Add(std::string id, LPCWSTR filePath, int ResourceID)
 	}
 	else
 	{
-		//supports loading from a disk file through filePath or an embedded Win32 binary through ResourceID
-		LPTEXTURE tex = CGame::GetInstance()->LoadTexture(filePath, ResourceID);
+		//bytes come from disk (Debug) or from the exe, see CResourceManager
+		LPTEXTURE tex = CGame::GetInstance()->LoadTexture(filePath);
 		if (tex != NULL)
 		{
 			textures[id] = tex;

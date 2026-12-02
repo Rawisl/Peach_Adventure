@@ -3,6 +3,7 @@
 #include "Game.h"
 #include "FontManager.h"
 #include "AudioManager.h"
+#include "ResourceManager.h"
 
 CGame* CGame::__instance = NULL;
 
@@ -177,7 +178,7 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 		DebugOut(L"[ERROR] Audio init failed, continuing without sound\n");
 	}
 	//TODO: replace global audio resource here and uncomment this code line below
-	//CAudioManager::GetInstance()->AddClip("ui_click", L"Resources\\Audio\\click.wav", IDW_UI_CLICK, true);
+	//CAudioManager::GetInstance()->AddClip("ui_click", L"Resources\\Audio\\click.wav", true);
 	
 	return true;
 }
@@ -185,60 +186,29 @@ bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 /*
 	Utility function to wrap D3DX10CreateTextureFromFileEx
 */
-LPTEXTURE CGame::LoadTexture(LPCWSTR filePath, int ResourceID)
+LPTEXTURE CGame::LoadTexture(LPCWSTR filePath)
 {
+	//bytes come from disk (Debug) or from the exe (see CResourceManager), then are decoded from memory
+	std::vector<BYTE> blob;
+	if (!CResourceManager::GetInstance()->GetBlob(filePath, blob)) return NULL;
+
+	D3DX10_IMAGE_LOAD_INFO loadInfo;
+	ZeroMemory(&loadInfo, sizeof(loadInfo));
+	loadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
+	loadInfo.Format = DXGI_FORMAT_FROM_FILE;
+	loadInfo.MipLevels = 1;
+
 	ID3D10ShaderResourceView* gSpriteTextureRV = NULL;
-	HRESULT hr;
-
-#ifdef _DEBUG
-	//Load texture directly from disk via D3DX10CreateShaderResourceViewFromFile
-	D3DX10_IMAGE_LOAD_INFO FileLoadInfo;
-	ZeroMemory(&FileLoadInfo, sizeof(FileLoadInfo));
-	FileLoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
-	FileLoadInfo.Format = DXGI_FORMAT_FROM_FILE;
-	FileLoadInfo.MipLevels = 1;
-
-	hr = D3DX10CreateShaderResourceViewFromFile(pD3DDevice, filePath, &FileLoadInfo, NULL, &gSpriteTextureRV, NULL);
-
+	HRESULT hr = D3DX10CreateShaderResourceViewFromMemory(pD3DDevice, blob.data(), blob.size(), &loadInfo, NULL, &gSpriteTextureRV, NULL);
 	if (FAILED(hr))
 	{
-		DebugOut((wchar_t*)L"[WARNING] Failed to load texture from path: %s. Falling back to Resource ID.\n", filePath);
-	}
-#endif
-
-	//Load texture from RAM
-	if (gSpriteTextureRV == NULL)
-	{
-		HRSRC hResInfo = FindResource(GetModuleHandle(NULL), MAKEINTRESOURCE(ResourceID), L"PNG");
-		if (!hResInfo)
-		{
-			DebugOut((wchar_t*)L"[ERROR] FindResource failed! ID: %d\n", ResourceID);
-			return NULL;
-		}
-
-		HGLOBAL hResData = LoadResource(GetModuleHandle(NULL), hResInfo);
-		void* pData = LockResource(hResData);
-		DWORD Size = SizeofResource(GetModuleHandle(NULL), hResInfo);
-
-		D3DX10_IMAGE_LOAD_INFO MemLoadInfo;
-		ZeroMemory(&MemLoadInfo, sizeof(MemLoadInfo));
-		MemLoadInfo.BindFlags = D3D10_BIND_SHADER_RESOURCE;
-		MemLoadInfo.Format = DXGI_FORMAT_FROM_FILE;
-		MemLoadInfo.MipLevels = 1;
-
-		hr = D3DX10CreateShaderResourceViewFromMemory(pD3DDevice, pData, Size, &MemLoadInfo, NULL, &gSpriteTextureRV, NULL);
-
-		if (FAILED(hr))
-		{
-			DebugOut((wchar_t*)L"[ERROR] Failed to create texture from memory\n");
-			return NULL;
-		}
+		DebugOut((wchar_t*)L"[ERROR] Failed to create texture from %s\n", filePath);
+		return NULL;
 	}
 
-	ID3D10Texture2D* tex = NULL;
 	ID3D10Resource* pRes = NULL;
 	gSpriteTextureRV->GetResource(&pRes);
-	tex = (ID3D10Texture2D*)pRes;
+	ID3D10Texture2D* tex = (ID3D10Texture2D*)pRes;
 
 	DebugOut((wchar_t*)L"[INFO] Texture loaded successfully!\n");
 
