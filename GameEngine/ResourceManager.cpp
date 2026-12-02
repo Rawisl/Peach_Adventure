@@ -48,6 +48,13 @@ bool CResourceManager::GetBlob(const std::wstring& filePath, std::vector<BYTE>& 
 	}
 #endif
 
+	return GetEmbeddedBlob(filePath, out);
+}
+
+bool CResourceManager::GetEmbeddedBlob(const std::wstring& filePath, std::vector<BYTE>& out)
+{
+	out.clear();
+
 	//the copy embedded in the exe (RT_RCDATA)
 	std::wstring name = MakeResourceName(filePath);
 	HMODULE module = GetModuleHandle(NULL);

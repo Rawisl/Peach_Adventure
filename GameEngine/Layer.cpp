@@ -44,9 +44,9 @@ void CLayer::Render(CCamera* cam)
 	float cx = cam->GetCamX();
 	float cy = cam->GetCamY();
 
-	//TODO: might change this later when the game resolution is implemented
-	int screenW = game->GetBackBufferWidth();
-	int screenH = game->GetBackBufferHeight();
+	//how much of the world is visible (screen size / zoom)
+	int screenW = (int)std::ceil(cam->GetViewWidth());
+	int screenH = (int)std::ceil(cam->GetViewHeight());
 
 	int startCol = std::floor(cx / TILE_SIZE) - 1;
 	int endCol = std::floor((cx + screenW) / TILE_SIZE) + 1;

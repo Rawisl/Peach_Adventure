@@ -4,6 +4,7 @@
 #include "json.hpp"
 #include "Debug.h"
 #include "ResourceManager.h"
+#include "GameSprites.h"
 
 using json = nlohmann::json;
 
@@ -17,6 +18,19 @@ void CMap::LoadMap(const std::string& filePath, int texBaseId)
 	}
 
 	json data = json::parse(jsonData);
+
+	//tileset slicing parameters (first tileset only: the map uses a single one)
+	if (data.contains("defs") && data["defs"].contains("tilesets") && !data["defs"]["tilesets"].empty())
+	{
+		auto& ts = data["defs"]["tilesets"][0];
+		tileset.tileSize = ts.value("tileGridSize", 16);
+		tileset.padding = ts.value("padding", 0);
+		tileset.spacing = ts.value("spacing", 0);
+		tileset.columns = ts.value("__cWid", 0);
+		tileset.rows = ts.value("__cHei", 0);
+		tileset.valid = tileset.columns > 0 && tileset.rows > 0 && tileset.tileSize > 0;
+	}
+	if (!tileset.valid) DebugOut(L"[ERROR] Map has no usable tileset definition (defs.tilesets[0])\n");
 
 	auto& level = data["levels"][0];
 
@@ -102,6 +116,24 @@ void CMap::LoadMap(const std::string& filePath, int texBaseId)
 	}
 	DebugOut(L"[INFO] Map loaded: %dx%d px | Layers: %d | Entities: %d\n",
 		mapWidth, mapHeight, (int)layers.size(), (int)entities.size());
+}
+
+void CMap::RegisterTileSprites(int texBaseId, LPTEXTURE texture)
+{
+	if (!tileset.valid || texture == NULL) return;
+
+	CSprites* sprites = CSprites::GetInstance();
+	int step = tileset.tileSize + tileset.spacing;
+
+	for (int r = 0; r < tileset.rows; r++)
+	{
+		for (int c = 0; c < tileset.columns; c++)
+		{
+			int left = tileset.padding + c * step;
+			int top = tileset.padding + r * step;
+			sprites->Add(texBaseId + r * tileset.columns + c, left, top, left + tileset.tileSize, top + tileset.tileSize, texture);
+		}
+	}
 }
 
 void CMap::Render(CCamera* cam)

@@ -7,6 +7,33 @@
 
 CGame* CGame::__instance = NULL;
 
+void CGame::BeginFrame(const D3DXCOLOR& clearColor)
+{
+	if (pD3DDevice == NULL) return;
+
+	FLOAT blendFactor[4] = { 0, 0, 0, 0 };
+	pD3DDevice->OMSetBlendState(pBlendStateAlpha, blendFactor, 0xffffffff);
+	pD3DDevice->ClearRenderTargetView(pRenderTargetView, clearColor);
+}
+
+void CGame::BeginSprites(UINT sortFlags)
+{
+	if (pD3DDevice == NULL) return;
+
+	spriteObject->Begin(sortFlags);
+	pD3DDevice->PSSetSamplers(0, 1, &pPointSamplerState);
+}
+
+void CGame::EndSprites()
+{
+	if (spriteObject != NULL) spriteObject->End();
+}
+
+void CGame::Present()
+{
+	if (pSwapChain != NULL) pSwapChain->Present(0, 0);
+}
+
 /* Initialize DirectX 10 swap chain, double buffering, and bind it to the window handle */
 bool CGame::Init(HWND hWnd, HINSTANCE hInstance)
 {

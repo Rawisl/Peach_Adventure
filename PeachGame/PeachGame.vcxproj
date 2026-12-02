@@ -198,6 +198,12 @@
     <ResourceCompile Include="embedded_resources.rc" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Lets the IDE's fast up-to-date check notice a new or changed asset (otherwise the pre-build generator is skipped
+         and embedded_resources.rc misses the asset). Globs are re-evaluated when the project is evaluated. -->
+    <UpToDateCheckInput Include="Resources\**\*.png;Resources\**\*.json;Resources\**\*.wav" />
+    <UpToDateCheckInput Include="..\tools\gen_embedded_rc.ps1" />
+  </ItemGroup>
+  <ItemGroup>
     <Image Include="Resources\Back_Ground\Test_Background.png" />
     <Image Include="Resources\Icon\Peach_Head.ico" />
     <Image Include="Resources\Icon\Peach_Head.png" />

@@ -172,6 +172,7 @@
     <ClInclude Include="Grid.h" />
     <ClInclude Include="KeyEventHandler.h" />
     <ClInclude Include="Layer.h" />
+    <ClInclude Include="EntityFactory.h" />
     <ClInclude Include="Map.h" />
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="pch.h" />
@@ -200,6 +201,7 @@
     <ClCompile Include="GameSprites.cpp" />
     <ClCompile Include="Grid.cpp" />
     <ClCompile Include="Layer.cpp" />
+    <ClCompile Include="EntityFactory.cpp" />
     <ClCompile Include="Map.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="pch.cpp">

@@ -148,9 +148,22 @@ CAudioClip* CAudioManager::LoadWaveFile(LPCWSTR filePath)
 	WAVEFORMATEX format;
 	std::vector<BYTE> pcm;
 	std::vector<BYTE> blob;	//raw .wav bytes, from disk (Debug) or from the exe (see CResourceManager)
+	CResourceManager* resources = CResourceManager::GetInstance();
 
-	if (!CResourceManager::GetInstance()->GetBlob(filePath, blob) ||
-		!ParseWaveMemory(blob.data(), (DWORD)blob.size(), format, pcm))
+	//first choice: GetBlob (a disk override in Debug, else the embedded copy)
+	bool ok = resources->GetBlob(filePath, blob) &&
+		ParseWaveMemory(blob.data(), (DWORD)blob.size(), format, pcm);
+
+	//a disk file that is truncated/corrupt must not hide the good copy embedded in the exe
+	if (!ok)
+	{
+		DebugOut(L"[WARNING] Could not decode %s, trying the embedded copy.\n", filePath);
+		pcm.clear();
+		ok = resources->GetEmbeddedBlob(filePath, blob) &&
+			ParseWaveMemory(blob.data(), (DWORD)blob.size(), format, pcm);
+	}
+
+	if (!ok)
 	{
 		DebugOut(L"[ERROR] Failed to load wave: %s\n", filePath);
 		return NULL;
